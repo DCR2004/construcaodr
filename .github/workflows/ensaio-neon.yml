@@ -1,0 +1,26 @@
+name: Ensaio na Neon
+# Testa a versão instalada num projeto de ensaio, nunca no verdadeiro. Cria contas e registos fictícios: o projeto deve ser apagado no fim.
+on:
+  workflow_dispatch:
+    inputs:
+      projeto: { description: "Id do projeto de ensaio na Neon", required: true }
+permissions: { contents: read }
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}", PROJ: "${{ inputs.projeto }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund && npm --prefix servidor ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Ensaio
+        run: |
+          set -euo pipefail; N="npx --yes neon@9.26.0 --no-color --no-analytics"
+          [ "$PROJ" != jolly-base-82962766 ] || { echo "Este é o projeto verdadeiro."; exit 1; }
+          ALVO_BD=$($N connection-string --project-id "$PROJ" | tail -1); echo "::add-mask::$ALVO_BD"; export ALVO_BD
+          ALVO_URL=$($N functions get construcaodr --project-id "$PROJ" -o json | jq -r '[.. | objects | .invocation_url? // empty][0]'); export ALVO_URL
+          ALVO=remoto timeout 400 node testes/servidor.cjs ecras
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ecras, path: ecras, retention-days: 3 }
