@@ -1,6 +1,10 @@
 # ConstruçãoDR na Neon
-1. Projeto em Frankfurt (`aws-eu-central-1`), com um bucket privado chamado `anexos`.
-2. Base: `cd servidor && npm ci && DATABASE_URL='…' node servidor.mjs preparar`.
-3. `cd neon && npm ci && npm run juntar` e instale `dist/index.mjs` como função `api`, com os segredos `CDR_SEGREDO` (48 bytes ao acaso), `CDR_CODIGO` (código da primeira conta) e `CDR_ORIGENS` (`https://dcr2004.github.io`).
-4. Ponha o endereço da função em `config.js`.
+O site e o servidor vão juntos numa função da Neon, com um só endereço. Os dados ficam no PostgreSQL e os ficheiros no bucket privado `anexos`, em Frankfurt.
+
+**Instalar ou atualizar:** guarde a chave da Neon em GitHub > Settings > Secrets and variables > Actions, com o nome `NEON_API_KEY`. Cada alteração em `main` que passe nos testes corre `neon/instalar.sh`, que cria o que falta e atualiza o resto. Também pode correr o ficheiro no computador, com `NEON_API_KEY` definida.
+
+**Primeira conta:** o código está na base: `select valor from auth.definicoes where chave = 'codigo'`.
+
+**Palavra-passe do dono perdida:** `cd servidor && DATABASE_URL='…' node servidor.mjs senha pessoa@exemplo.pt`.
+
 Documentação: https://neon.com/docs/compute/functions/deploy e https://neon.com/docs/storage/authentication

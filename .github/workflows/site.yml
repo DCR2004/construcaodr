@@ -18,6 +18,20 @@ jobs:
       - run: bash db/testes/correr.sh | tee bd.log && ! grep FALHOU bd.log
       - run: npm run test:ecra
       - run: npm run test:servidor
+      - name: O mesmo ensaio com o programa que vai para a Neon
+        run: (cd neon && npm ci --no-audit --no-fund) && ALVO=neon npm run test:servidor
+  neon:
+    needs: testes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: { group: neon, cancel-in-progress: false }
+    env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Instalar na Neon
+        run: if [ -z "$NEON_API_KEY" ]; then echo "::notice::Falta o segredo NEON_API_KEY."; else bash neon/instalar.sh; fi
   publicar:
     needs: testes
     # O GitHub Pages gratuito só publica repositórios públicos.
