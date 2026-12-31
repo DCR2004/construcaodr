@@ -2,8 +2,8 @@
 # Cria (se faltar) e atualiza o ConstruçãoDR na Neon. Precisa de NEON_API_KEY. Pode voltar a correr: não apaga dados.
 set -euo pipefail; cd "$(dirname "$0")"; N="npx --yes neon@9.26.0 --no-color --no-analytics"; export CI=1
 ORG=$($N orgs list -o json | jq -r '[.. | objects | select((.id? // "") | tostring | startswith("org-"))][0].id // empty'); O=(); [ -n "$ORG" ] && O=(--org-id "$ORG")
-acha() { $N projects list "${O[@]}" -o json | jq -r '[.. | objects | select(.name? == "ConstrucaoDR")][0].id // empty'; }
-ID=$(acha); if [ -z "$ID" ]; then $N projects create --name ConstrucaoDR --region-id aws-eu-central-1 "${O[@]}" --no-secrets -o json >/dev/null; ID=$(acha); fi; [ -n "$ID" ]; P=(--project-id "$ID"); echo "Projeto: $ID"
+acha() { $N projects list "${O[@]}" -o json | jq -r '[.. | objects | select(.name? == "ConstruçãoDR")][0].id // empty'; }
+ID=$(acha); if [ -z "$ID" ]; then $N projects create --name ConstruçãoDR --region-id aws-eu-central-1 "${O[@]}" --no-secrets -o json >/dev/null; ID=$(acha); fi; [ -n "$ID" ]; P=(--project-id "$ID"); echo "Projeto: $ID"
 $N buckets list "${P[@]}" -o json | jq -e '[.. | objects | select(.name? == "anexos")] | length > 0' >/dev/null || $N buckets create anexos --access-level private "${P[@]}" >/dev/null
 URL=$($N connection-string "${P[@]}" | tail -1); [ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$URL"
 npm --prefix ../servidor ci --omit=dev --no-audit --no-fund >/dev/null; (cd ../servidor && DATABASE_URL="$URL" node servidor.mjs preparar)
