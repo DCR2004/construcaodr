@@ -1,0 +1,4 @@
+node_modules/
+site/
+testes/out/
+*.log
