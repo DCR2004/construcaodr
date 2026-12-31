@@ -1,5 +1,5 @@
 // Percursos completos: projeto com apartamentos, orçamento de 1000 €, compras, stock, ponto, autos, verificações, fotografias, relatórios e função de cada pessoa.
-const { chromium } = require('/opt/node-tools/node_modules/playwright'), A = require('node:assert/strict'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./pw.cjs'), A = require('node:assert/strict'), http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'), out = process.argv[2] || '/tmp/cdr-fluxos'; fs.mkdirSync(out, { recursive: true });
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const srv = http.createServer((q, r) => { if (q.url.startsWith('/_blob/')) { r.writeHead(200, { 'content-type': 'image/png' }); return r.end(PNG); } const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'x/y' }); fs.createReadStream(f).pipe(r); });

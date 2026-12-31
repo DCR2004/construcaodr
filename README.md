@@ -1,12 +1,16 @@
 # ConstruçãoDR
-Gestão para empresas de construção civil, com o design do AgroDR. Página em HTML, CSS e JavaScript, sem compilação. A faturação fica no Odoo.
+Gestão para empresas de construção civil, com o design do AgroDR. Página em HTML, CSS e JavaScript, sem compilação, que funciona em computador e telemóvel, também sem rede. A faturação fica no Odoo.
+
+**Onde corre:** site no GitHub Pages; contas, dados e ficheiros na Neon ([neon/](neon/LEIA-ME.md)) ou no seu servidor ([servidor/](servidor/LEIA-ME.md)), com o mesmo código (`servidor/nucleo.mjs`) e a mesma base (`db/schema.sql`). Sem servidor, guarda no navegador.
 
 - `calc.js`, `contas.js` cálculos · `catalogo.js`, `modelos.js` catálogos e modelos de partida · `dados.js` gravação, ficheiros e preferências · `pdf.js` PDF
 - `app.js` estrutura, orçamentos, clientes, catálogo · `registos.js` listas e formulários · `modulos.js` definição dos registos
 - `gestao.js` agenda, ponto, horas, stock, compras, tesouraria, relatórios, importação, «O meu trabalho» · `obra.js` projetos, obra, plano, autos, verificações, plantas
+- `auto.js` motor das automações, igual no navegador e no servidor · `automacoes.js` ecrãs das automações e mensagens · `mais.js` licenças, escolhas, conversas, formação, satisfação, tempo (IPMA), ligações privadas
+- `nuvem.js` contas, sincronização e registo sem rede · `conta.js` entrada e acessos · `portal.*` página de clientes e fornecedores · `sw.js` abrir sem rede · `construir.mjs` prepara `site/`
 - Margem sobre o preço de venda: preço = custo / (1 − margem).
 - Disponível da obra = orçamento para gastar (ou custo previsto) + custo das alterações aprovadas − gasto − encomendado por receber. Sem IVA.
 - As faturas de encomendas não contam no custo: o material conta quando chega à obra.
 - Os dados ficam na base da página: manter nomes de coleções, ids e campos. Capacidades: db, downloads, ui, assets, user.
-- Testes: `node --test testes/calc.test.cjs testes/contas.test.cjs`; `node testes/{ecra,base,fluxos,fumo}.cjs`
+- Testes: `npm test`, `npm run test:bd`, `npm run test:ecra`, `npm run test:servidor`
 - `vendor/`: jsPDF, AutoTable (MIT), DejaVu, jsQR (Apache 2.0) e xlsx-lite, vindos do AgroDR (MIT).

@@ -1,5 +1,5 @@
 // O mesmo site com a base de dados da página publicada, imitada: gravação, falhas e alterações vindas de outro dispositivo.
-const { chromium } = require('/opt/node-tools/node_modules/playwright'), A = require('node:assert/strict'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./pw.cjs'), A = require('node:assert/strict'), http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'); const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'x/y' }); fs.createReadStream(f).pipe(r); });
 const falso = (ini) => {
   const B = new Map(ini), ou = {}; window.B = B; window.falhar = ''; window.maxPar = 0; const par = {};

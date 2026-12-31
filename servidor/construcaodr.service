@@ -1,0 +1,14 @@
+[Unit]
+Description=ConstruçãoDR
+After=network.target postgresql.service
+[Service]
+User=construcaodr
+WorkingDirectory=/opt/construcaodr/app/servidor
+Environment=CDR_SITE=/opt/construcaodr/app/site
+Environment=DATABASE_URL=postgresql:///construcaodr?host=/var/run/postgresql
+ExecStart=/usr/bin/env node servidor.mjs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

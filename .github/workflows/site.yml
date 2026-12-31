@@ -1,0 +1,35 @@
+name: Testes e publicação
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "site-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: bash db/testes/correr.sh | tee bd.log && ! grep FALHOU bd.log
+      - run: npm run test:ecra
+      - run: npm run test:servidor
+  publicar:
+    needs: testes
+    # O GitHub Pages gratuito só publica repositórios públicos.
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.p.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: node construir.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: p
+        uses: actions/deploy-pages@v4

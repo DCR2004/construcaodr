@@ -1,5 +1,5 @@
 // Abre todos os ecrãs, com dados de exemplo e vazio, em 3 larguras; e abre todos os formulários.
-const { chromium } = require('/opt/node-tools/node_modules/playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./pw.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'), out = process.argv[2] || '/tmp/cdr-fumo'; fs.mkdirSync(out, { recursive: true });
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }, srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'x/y' }); fs.createReadStream(f).pipe(r); });
 (async () => {

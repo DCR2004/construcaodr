@@ -1,0 +1,1 @@
+{"name":"construcaodr-servidor","version":"1.0.0","private":true,"type":"module","license":"MIT","scripts":{"start":"node servidor.mjs"},"engines":{"node":">=20"},"dependencies":{"aws4fetch":"^1.0.20","pg":"^8.13.0"}}
