@@ -178,10 +178,30 @@
     const bruto = r2(soma(ls, (l) => l.agora)), ret = r2(bruto * (auto.ret || 0) / 100), iva = auto.auto ? 0 : r2(bruto * (auto.taxa || 0) / 100);
     return { ls, bruto, ret, ded: auto.ded || 0, iva, total: r2(bruto + iva - ret - (auto.ded || 0)), acum: r2(soma(ls, (l) => l.acum)), contrato: r2(soma(itens, (i) => i.valor)) };
   };
+  // ---------- conta final e faturas ----------
+  C.maisUteis = (s, n) => { let d = s; while (n > 0) { d = C.maisDias(d, 1); if (C.util(d)) n--; } return d; };
+  // O que se gastou na obra, por linhas que se podem mostrar ao cliente: material, mão de obra por função, máquinas e outras despesas.
+  // «n» dá os nomes: {art(id) -> {nome, un}, funcao(id), equip(id)}. O custo de cada linha é o total, sem IVA.
+  C.gastosObra = (b, x, n) => {
+    const do_ = (xs) => (xs || []).filter((i) => i.obra === b.id), ls = [], por = (xs, k, v) => { const m = {}; xs.forEach((i) => { const a = k(i); m[a] = m[a] || { q: 0, c: 0 }; const [q, c] = v(i); m[a].q += q; m[a].c += c; }); return m; }, q3 = (v) => Math.round(v * 1000) / 1000;
+    const con = C.consumo(x.movs || [], b.id); for (const a in con) if (con[a].q > 0) { const i = n.art(a); ls.push({ g: 'Materiais', nome: i.nome, q: con[a].q, un: i.un || 'un', custo: r2(con[a].custo) }); }
+    const hs = por(do_(x.horas).filter((h) => h.h > 0), (h) => n.funcao(h.trab), (h) => [h.h, C.custoHoras(h)]); for (const f in hs) ls.push({ g: 'Mão de obra', nome: f, q: q3(hs[f].q), un: 'h', custo: r2(hs[f].c) });
+    const us = por(do_(x.usos), (u) => n.equip(u.equip), (u) => [u.h || 0, u.custo || 0]); for (const f in us) ls.push({ g: 'Máquinas e equipamento', nome: f, q: q3(us[f].q) || 1, un: us[f].q ? 'h' : 'vg', custo: r2(us[f].c) });
+    C.docs(do_(x.contas)).filter((c) => c.tipo === 'pagar' && !c.compra && c.valor).forEach((c) => ls.push({ g: c.cat === 'Material direto' ? 'Materiais' : c.cat === 'Subempreitada' ? 'Subempreitadas' : 'Outras despesas', nome: c.titulo + (c.credito ? ' (nota de crédito)' : ''), q: 1, un: 'vg', custo: r2(c.valor) }));
+    const o = ['Materiais', 'Mão de obra', 'Máquinas e equipamento', 'Subempreitadas', 'Outras despesas']; return ls.sort((a, z) => o.indexOf(a.g) - o.indexOf(z.g) || a.nome.localeCompare(z.nome, 'pt'));
+  };
+  // O que já foi cobrado nesta obra antes da conta final (adiantamentos, autos, outras contas). A libertação de retenções não conta, porque já estava no valor do auto.
+  C.jaCobrado = (contas, obra, menos) => (obra ? contas.filter((c) => c.tipo === 'receber' && c.obra === obra && !c.retencao && c.id !== menos).map((c) => ({ id: c.id, t: c.titulo, doc: c.doc || '', data: c.data, valor: r2((c.valor || 0) - soma(c.creditos || [], (n) => n.valor)) })).filter((c) => c.valor) : []);
+  C.linhaFinal = (l) => r2((l.q || 0) * (l.preco || 0));
+  C.contaFinal = (f, antes) => { const s = r2(soma(f.linhas || [], C.linhaFinal)), a = r2(soma(antes || [], (c) => c.valor)), falta = r2(s - a), valor = Math.max(0, falta), iva = f.auto ? 0 : r2(valor * (f.taxa || 0) / 100); return { soma: s, antes: a, valor, iva, total: r2(valor + iva), amais: falta < 0 ? r2(-falta) : 0 }; };
+  // Reparte um recebimento por várias contas, da que vence primeiro para a última. Devolve {id: valor}.
+  C.repartir = (contas, valor, hoje) => { let r = r2(valor); const o = {}; [...contas].sort((a, z) => String(a.venc || a.data || '').localeCompare(String(z.venc || z.data || '')) || String(a.id).localeCompare(String(z.id))).forEach((c) => { const v = Math.min(r, Math.max(0, C.conta(c, hoje).falta)); if (v > 0) { o[c.id] = r2(v); r = r2(r - v); } }); return { o, sobra: r }; };
+  // Até quando a fatura tem de ser emitida (CIVA, artigo 36.º): no dia em que recebe, ou até ao 5.º dia útil depois de o trabalho estar feito.
+  C.prazoFatura = (c) => { if (c.tipo !== 'receber' || c.doc || !(c.valor > 0)) return null; const ps = (c.pagamentos || []).filter((p) => p.valor > 0).map((p) => p.data).sort(), u = c.cf || c.auto ? C.maisUteis(c.data, 5) : null; return ps[0] && (!u || ps[0] < u) ? { d: ps[0], pago: 1 } : u ? { d: u } : null; };
   C.obra = (b, x) => {
     const ex = C.extrasDe(x.extras || [], b.id), do_ = (xs) => (xs || []).filter((i) => i.obra === b.id), hs = do_(x.horas), ct = C.docs(do_(x.contas)), con = C.consumo(x.movs || [], b.id);
     const pg = ct.filter((c) => c.tipo === 'pagar' && !c.compra), p = { mao: r2(soma(hs, C.custoHoras)), material: r2(soma(Object.values(con), (c) => c.custo) + soma(pg.filter((c) => c.cat === 'Material direto'), (c) => c.valor)), sub: r2(soma(pg.filter((c) => c.cat === 'Subempreitada'), (c) => c.valor)), equip: r2(soma(do_(x.usos), (u) => u.custo)), outros: r2(soma(pg.filter((c) => !['Material direto', 'Subempreitada'].includes(c.cat)), (c) => c.valor)) };
-    const real = r2(p.mao + p.material + p.sub + p.equip + p.outros), venda = r2(soma(b.fases, (f) => f.venda) + soma(ex, (e) => e.v)), prev = r2(soma(b.fases, (f) => f.custo) + soma(ex, (e) => e.c));
+    const real = r2(p.mao + p.material + p.sub + p.equip + p.outros), cfD = ct.filter((c) => c.tipo === 'receber' && c.cf && c.cf.modo === 'despesas' && !c.credito).sort((a, z) => String(z.cf.num).localeCompare(String(a.cf.num)))[0], venda = cfD ? cfD.cf.soma : r2(soma(b.fases, (f) => f.venda) + soma(ex, (e) => e.v)), prev = r2(soma(b.fases, (f) => f.custo) + soma(ex, (e) => e.c));
     const pc = (f) => (f.feita ? 100 : f.pct || 0), vb = soma(b.fases, (f) => f.venda) , cb = soma(b.fases, (f) => f.custo), peso = cb > 0 ? 'custo' : vb > 0 ? 'venda' : null, av = peso ? soma(b.fases, (f) => f[peso] * pc(f)) / (cb > 0 ? cb : vb) : b.fases.length ? soma(b.fases, pc) / b.fases.length : 0;
     const ganho = r2(prev * av / 100), hP = soma(b.fases, (f) => f.horas), hR = Math.round(soma(hs, (h) => h.h) * 100) / 100, fin = r2(real + prev - ganho);
     const abertas = do_(x.compras).filter((c) => ['encomendada', 'parcial'].includes(c.estado)), subs = do_(x.subs).filter((s) => s.estado !== 'Terminada' && s.estado !== 'Cancelada');

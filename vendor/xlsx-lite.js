@@ -92,13 +92,14 @@ if (typeof INTL === 'undefined') globalThis.INTL = { t: (s) => s, atual: () => (
     fo.rows.forEach((row) => { const n = r + 1; lin(row.map((v, i) => celula(col(i) + n, v, fo.cols[i] && fo.cols[i].f, false, fo.cru)).filter(Boolean)); });
     const ult = r;
     if (fo.tot) { const n = r + 1; lin(fo.tot.map((v, i) => celula(col(i) + n, v, fo.cols[i] && fo.cols[i].f, true))); }
+    if (fo.titulo) { r++; lin(['<c r="A' + (r + 1) + '" t="inlineStr" s="' + EST.nota + '"><is><t>Documento feito com ConstruçãoDR</t></is></c>']); }
     const larg = fo.cols.map((c, i) => Math.min(60, Math.max(8, String(c.h).length * (c.f && c.f !== 'txt' ? 1 : 1.1) + 2, ...fo.rows.slice(0, 500).map((row) => { let v = row[i]; if (v && typeof v === 'object' && 'v' in v) v = v.v; return (v == null ? 0 : typeof v === 'number' ? 12 : String(v).length) + 2; }))));
     const congela = '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + cab + '" topLeftCell="A' + (cab + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
       + congela + '<cols>' + larg.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w.toFixed(1) + '" customWidth="1"/>').join('') + '</cols>'
       + '<sheetData>' + linhas.join('') + '</sheetData>'
       + (fo.rows.length && fo.cols.length ? '<autoFilter ref="A' + cab + ':' + col(fo.cols.length - 1) + Math.max(cab, ult) + '"/>' : '')
-      + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="' + (fo.cols.length > 7 ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/></worksheet>';
+      + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="' + (fo.cols.length > 7 ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;LDocumento feito com ConstruçãoDR&amp;R&amp;P / &amp;N</oddFooter></headerFooter></worksheet>';
   };
   // folha de modelo oficial: { nome, grelha: [[valor | { v, s: 'cab'|'neg'|'nota', f: 'n3'|'n0' }]], juntar: ['A1:M1'], larg: [], alt: { linha: altura }, fixar }
   const grelhaXml = (fo) => {

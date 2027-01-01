@@ -56,7 +56,7 @@ create index if not exists registos_sync on public.registos (empresa_id, servido
 create table if not exists public.partilhas (
   token text primary key check (token ~ '^[A-Za-z0-9_-]{32,80}$'),
   empresa_id uuid not null references public.empresas (id) on delete cascade,
-  tipo text not null check (tipo in ('orcamento', 'obra', 'extra', 'escolha', 'precos', 'inquerito')),
+  tipo text not null check (tipo in ('orcamento', 'obra', 'extra', 'escolha', 'precos', 'inquerito', 'conta')),
   ref text not null check (length(ref) <= 120),
   conteudo jsonb not null check (pg_column_size(conteudo) < 4000000),
   validade date,
@@ -65,6 +65,8 @@ create table if not exists public.partilhas (
   visto_em timestamptz,
   anulada boolean not null default false
 );
+alter table public.partilhas drop constraint if exists partilhas_tipo_check;
+alter table public.partilhas add constraint partilhas_tipo_check check (tipo in ('orcamento', 'obra', 'extra', 'escolha', 'precos', 'inquerito', 'conta'));
 create index if not exists partilhas_empresa on public.partilhas (empresa_id, tipo, ref);
 create table if not exists public.respostas (
   id bigint generated always as identity primary key,
