@@ -42,3 +42,4 @@ test('notas de crédito: dívida, vendas, IVA, conta-corrente e custos gerais', 
   A.equal(F4.conta(c, '2026-08-01').falta, 0); const f = F4.financas([c], 2026); A.equal(f.rec, 800); A.equal(f.meses[6].rec, -200); A.equal(F4.iva(F4.docs([c]))[0][4], 184); const k = F4.corrente([c], 'receber', 'z'); A.equal(k.saldo, 0); A.equal(k.fat, 984); A.equal(k.pago, 984);
   A.equal(F4.gerais([c, { tipo: 'pagar', cat: 'Outros', data: '2026-07-01', valor: 80 }, { tipo: 'pagar', cat: 'Outros', obra: 'b', data: '2026-07-01', valor: 80 }], '2026-08-01'), 10);
 });
+test('consumo da viatura: o primeiro abastecimento só marca o início', () => { const K = require('../contas.js'); A.equal(K.consumoEq([{ litros: 50, km: 1000 }]), null); const r = K.consumoEq([{ litros: 35, km: 1500 }, { litros: 50, km: 1000 }]); A.equal(r.d, 500); A.equal(Math.round(r.porUn * 1000) / 10, 7); });

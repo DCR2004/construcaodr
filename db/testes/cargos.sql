@@ -57,3 +57,14 @@ select pg_temp.sou(15); select pg_temp.ok((select cargo is null and papel = 'enc
 -- mudar e tirar o cargo
 select pg_temp.sou(10); select public.mudar_membro((select e from e_), '00000000-0000-0000-0000-000000000112', 'obra', 'w1', 'c-fin'); select pg_temp.sou(12); select pg_temp.ok(pg_temp.ve('contas') = 3, 'mudar o cargo muda logo o acesso');
 select pg_temp.sou(10); select public.mudar_membro((select e from e_), '00000000-0000-0000-0000-000000000112', 'obra', 'w1'); select pg_temp.sou(12); select pg_temp.ok(pg_temp.ve('contas') = 0, 'sem cargo volta à função antiga');
+-- histórico e recuperação
+select pg_temp.sou(10); select pg_temp.grava('clientes', 'ch', '{"nome":"Ana"}'); select pg_temp.grava('clientes', 'ch', '{"nome":"Ana Maria"}', 8);
+select pg_temp.ok((select count(*) = 1 and min(acao) = 'criou' from public.ver_historico((select e from e_), 'clientes', 'ch')), 'duas gravações seguidas contam como uma');
+select pg_temp.grava('clientes', 'ch', '{}', 9, true); select pg_temp.ok((select acao = 'apagou' and dados ->> 'nome' = 'Ana Maria' from public.ver_historico((select e from e_), 'clientes', 'ch') limit 1) and (select count(*) = 1 from public.ver_apagados((select e from e_)) where id = 'ch'), 'o apagado fica guardado e aparece a quem gere');
+select pg_temp.grava('clientes', 'ch', '{"nome":"Ana Maria"}', 10); select pg_temp.ok((select acao = 'recuperou' from public.ver_historico((select e from e_), 'clientes', 'ch') limit 1) and pg_temp.dados('clientes', 'ch') ->> 'nome' = 'Ana Maria', 'um registo apagado volta');
+select pg_temp.grava('clientes', 'ch', '{"nome":"Rui","nif":"1"}', 11); select pg_temp.ok((select campos = '{"nif": [null, "1"], "nome": ["Ana Maria", "Rui"]}' from public.ver_historico((select e from e_), 'clientes', 'ch') limit 1), 'guarda o valor antigo e o novo');
+select pg_temp.grava('clientes', 'ch', '{}', 12, true); select public.limpar_apagado((select e from e_), 'clientes', 'ch'); select pg_temp.ok((select count(*) = 0 from public.ver_historico((select e from e_), 'clientes', 'ch')) and not exists (select 1 from public.ver_apagados((select e from e_)) where id = 'ch'), 'apagar de vez tira o conteúdo e o histórico');
+select pg_temp.sou(13); do $$ begin perform public.ver_historico((select e from e_)); raise notice 'FALHOU'; perform 1/0; exception when insufficient_privilege then null; end $$; select pg_temp.ok(true, 'quem não é da gestão não vê o histórico');
+-- equipamento: quem não vê valores regista a manutenção e os custos antigos ficam
+reset role;
+select pg_temp.ok((select public.repor_ocultos('equip', '{"nome":"Carrinha","historico":[{"t":"Óleo"},{"k":"n","t":"Pneus"}]}', '{"nome":"Carrinha","historico":[{"t":"Óleo","custo":140}]}')) -> 'historico' = '[{"t":"Óleo","custo":140},{"k":"n","t":"Pneus"}]', 'a manutenção nova entra e os custos escondidos mantêm-se');

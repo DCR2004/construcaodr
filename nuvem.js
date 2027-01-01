@@ -51,7 +51,7 @@
   const reg = (c, id, v, ts, p) => ({ k: pre() + '|' + chave(c, id), e: pre(), c, id, v, ts, p: p ? 1 : 0 });
   const diz = (e, t = '') => { S.estado = e; S.erro = t; S.ouvir(); }, estado = () => { conta(); if (N.saiu) return diz('erro', 'A sessão terminou.'); diz(!N.rede || !navigator.onLine ? 'semrede' : pend.size ? 'gravar' : 'ok'); };
   N.aEscrever = () => aEscrever > 0;
-  const PODE = { encarregado: 'obras horas ausencias tarefas diario verificacoes modelos defeitos pedidos incidentes epi plantas extras compras locais movs artinfo equip usos licencas conversas formacoes escala turmas atas externos', obra: 'horas ausencias tarefas diario verificacoes defeitos pedidos incidentes movs usos conversas' };
+  const PODE = { encarregado: 'obras horas ausencias tarefas diario verificacoes modelos defeitos pedidos incidentes epi plantas extras compras locais movs artinfo equip usos licencas conversas formacoes escala turmas atas externos residuos', obra: 'horas ausencias tarefas diario verificacoes defeitos pedidos incidentes movs usos conversas' };
   // Com cargo, vale a lista que o servidor cumpre; sem cargo, a da função.
   N.ac = null; N.pode = (c) => (c === 'cargos' ? N.papel === 'dono' : N.ac ? N.ac.s.gere.includes(c) || N.ac.s.regista.includes(c) : !PODE[N.papel] || PODE[N.papel].split(' ').includes(c)); N.partilha = () => N.veTudo() || !!(N.ac && N.ac.s.partilha); N.zona = (z) => (N.veTudo() || (N.ac && (z === 'pessoal' ? N.ac.s.pess : z === 'escritorio' && N.ac.s.escr)) ? z : 'obra');
   const marca = () => N.papel + '|' + (N.emp.trab || '') + '|' + (N.emp.marca || ''), poeAcesso = (x) => { N.papel = x.papel; N.ac = x.perms && x.perms.s && !['dono', 'escritorio'].includes(x.papel) ? x.perms : null; };

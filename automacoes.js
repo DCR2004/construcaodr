@@ -9,7 +9,7 @@
   let ocupado = false; P.correrAuto = (manual) => {
     if (ocupado || !emp().nome || !gere() || (S.modo === 'nuvem' && !NUVEM.veTudo())) return 0; ocupado = true;
     try {
-      const r = AUTO.executar(X()); r.puts.forEach((p) => (p.v ? S.put(p.c, p.v) : S.del(p.c, p.id))); const fs = r.puts.filter((p) => p.c === 'feitas' && p.v && !p.v.antes); if (r.erros.length) console.warn(r.erros.join('; '));
+      const r = AUTO.executar(X()); P.sozinho = true; r.puts.forEach((p) => (p.v ? S.put(p.c, p.v) : S.del(p.c, p.id))); P.sozinho = false; const fs = r.puts.filter((p) => p.c === 'feitas' && p.v && !p.v.antes); if (r.erros.length) console.warn(r.erros.join('; '));
       fs.filter((p) => p.v.t && p.v.n !== 'i').slice(0, 5).forEach((p) => P.notificar(p.v.t, p.v.ref)); if (r.puts.length && !dlg.open && !manual && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) P.ver(true); return fs.length;
     } finally { ocupado = false; }
   };

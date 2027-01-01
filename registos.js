@@ -47,6 +47,8 @@
   };
   const texto = (f, o) => { const v = o[f.k]; if (v == null) return ''; if (f.t === 'ref') return nm(f.de, v); if (f.t === 'fase') return P.nomeFase(o.obra, v); if (f.t === 'multi') return v.map((x) => nm(f.de, x)).join(', '); if (f.t === 'date') return C.data(v); if (f.t === 'bool') return v ? 'Sim' : 'Não'; if (f.t === 'docs') return v.map((d) => d.n + (d.v ? ' até ' + C.data(d.v) : '')).join('; '); if (f.t === 'fotos') return v.length || ''; if (f.t === 'assin') return v ? 'assinado' : ''; if (f.t === 'sel') { const x = (f.ops || []).find((y) => Array.isArray(y) && y[0] === v); return x ? x[1] : v; } return v; };
 
+  P.textoCampo = texto;
+
   // ---------- janela ----------
   J.reg = (k, id, pre, depois) => {
     const d = REG[k], ant = id ? de(d.col, id) : null; if (id && !ant) return avisar('Este registo já não existe.');

@@ -2,7 +2,7 @@
 (function () {
   const COLS = ['config', 'clientes', 'artigos', 'orcamentos', 'obras',
     'projetos', 'oportunidades', 'equipa', 'horas', 'ausencias', 'tarefas', 'diario', 'verificacoes', 'modelos', 'defeitos', 'pedidos', 'incidentes', 'epi', 'plantas', 'extras', 'autos', 'subs', 'fornecedores', 'compras', 'consultas', 'locais', 'movs', 'artinfo', 'equip', 'usos', 'contas', 'contratos', 'documentos',
-    'licencas', 'escolhas', 'conversas', 'formacoes', 'inqueritos', 'mensagens', 'regras', 'feitas', 'fixas', 'extrato', 'modelosorc', 'cargos', 'turmas', 'escala', 'externos', 'atas'], CH = 'construcaodr:v1';
+    'licencas', 'escolhas', 'conversas', 'formacoes', 'inqueritos', 'mensagens', 'regras', 'feitas', 'fixas', 'extrato', 'modelosorc', 'cargos', 'turmas', 'escala', 'externos', 'atas', 'residuos'], CH = 'construcaodr:v1';
   const S = { d: {}, modo: '', estado: 'ok', erro: '', ouvir: () => {}, mudou: () => {} };
   COLS.forEach((c) => { S.d[c] = {}; });
   const limpo = (o) => JSON.parse(JSON.stringify(o));

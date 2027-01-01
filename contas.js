@@ -206,6 +206,8 @@
     let t = 0; return Object.keys(m).sort().map((d) => { t = r2(t + m[d]); return { d, v: t }; });
   };
   C.projeto = (obras, x) => { const ls = obras.map((b) => ({ b, r: C.orcamentoObra(b, x) })), s = (k) => r2(soma(ls, (l) => l.r[k])), lim = s('limite'); return { ls, venda: s('venda'), limite: lim, real: s('real'), comp: s('comp'), disponivel: s('disponivel'), faturado: s('faturado'), recebido: s('recebido'), final: s('final'), hR: s('hR'), hP: s('hP'), avanco: lim > 0 ? soma(ls, (l) => l.r.avanco * l.r.limite) / lim : ls.length ? soma(ls, (l) => l.r.avanco) / ls.length : 0, uso: lim > 0 ? s('real') / lim * 100 : null }; };
+  // Consumo de uma viatura (litros por 100) ou máquina (litros por hora): litros metidos depois do primeiro abastecimento, a dividir pelo que o contador andou.
+  C.consumoEq = (cs) => { const xs = cs.filter((c) => c.litros > 0 && c.km != null).sort((a, b) => a.km - b.km); if (xs.length < 2) return null; const d = xs[xs.length - 1].km - xs[0].km; return d > 0 ? { l: soma(xs.slice(1), (x) => x.litros), d, porUn: soma(xs.slice(1), (x) => x.litros) / d } : null; };
   // Código QR das faturas portuguesas (Portaria n.º 195/2020). Devolve nulo se não for uma fatura.
   C.qrFatura = (t) => {
     t = String(t || '').trim(); if (!/^A:\d{9}\*B:/.test(t)) return null; const o = {}; t.split('*').forEach((p) => { const i = p.indexOf(':'); if (i > 0) o[p.slice(0, i)] = p.slice(i + 1); });

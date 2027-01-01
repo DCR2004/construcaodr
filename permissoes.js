@@ -62,7 +62,7 @@
     return { ...c, n, valores: !!c.valores || n.orcamentos > 0 || n.financeiro > 0, pessoal: !!c.pessoal || n.equipa === 3, aprovar: !!c.aprovar, obras: c.obras === 'suas' ? 'suas' : 'todas' };
   };
 
-  const VALORES = ['horas.custoH', 'horas.acr', 'obras.limite', 'obras.valor', 'obras.venda', 'obras.custo', 'movs.custo', 'usos.custo', 'usos.custoH', 'equip.custoH', 'equip.compraV', 'equip.compraD', 'equip.historico', 'artigos.custo', 'extras.custo', 'extras.venda', 'subs.valor', 'subs.ret', 'contratos.valor', 'tarefas.valor', 'pedidos.custoE', 'escolhas.verba', 'escolhas.preco', 'escolhas.opcoes', 'compras.preco', 'config.margem', 'documentos.notas'];
+  const VALORES = ['horas.custoH', 'horas.acr', 'obras.limite', 'obras.valor', 'obras.venda', 'obras.custo', 'movs.custo', 'usos.custo', 'usos.custoH', 'equip.custoH', 'equip.compraV', 'equip.compraD', 'equip.custo', 'artigos.custo', 'extras.custo', 'extras.venda', 'subs.valor', 'subs.ret', 'contratos.valor', 'tarefas.valor', 'pedidos.custoE', 'escolhas.verba', 'escolhas.preco', 'escolhas.opcoes', 'compras.preco', 'config.margem', 'documentos.notas'];
   const PESSOAL = ['custoH', 'docs', 'fich', 'notas', 'vinculo', 'admissao', 'fimContrato', 'salario', 'subAlim', 'nif', 'niss', 'cc', 'nasc', 'morada', 'iban', 'exame', 'emerg', 'conta'].map((k) => 'equipa.' + k).concat('ausencias.notas', 'ausencias.fotos');
   const compilar = (cargo) => {
     const c = normal(cargo), n = c.n, v = c.valores, le = new Set(['config', 'cargos', 'artigos']), gere = new Set(), reg = new Set(), propria = new Set();
@@ -70,10 +70,10 @@
     if (n.obras || n.diario || n.agenda || n.horas || n.stock || n.compras) L('obras projetos');
     if (n.obras || n.diario || n.agenda || n.equipa || n.horas || n.stock || n.financeiro || n.orcamentos >= 2) L('equipa turmas');
     if (n.obras) L('plantas conversas escala tarefas clientes atas'); if (n.obras >= 2 || (n.obras && v)) L('extras subs contratos licencas escolhas fornecedores'); if (n.obras === 3) L('externos');
-    if (n.obras === 2) E(2, 'plantas conversas atas'); if (n.obras === 3) { E(3, 'obras plantas conversas licencas extras atas externos'); if (v) E(3, 'projetos subs contratos escolhas'); }
+    if (n.obras === 2) E(2, 'plantas conversas atas'); if (n.obras === 3) { E(3, 'obras plantas conversas licencas extras atas externos residuos'); if (v) E(3, 'projetos subs contratos escolhas'); }
     // para o custo de cada obra bater certo, quem vê valores lê também o que a obra gastou
     if (n.obras && v) L('horas movs usos compras equip artinfo autos locais');
-    if (n.diario) L('diario verificacoes modelos defeitos pedidos plantas incidentes epi formacoes'); if (n.diario === 2) E(2, 'diario verificacoes defeitos pedidos incidentes conversas'); if (n.diario === 3) E(3, 'diario verificacoes modelos defeitos pedidos incidentes epi formacoes conversas externos');
+    if (n.diario) L('diario verificacoes modelos defeitos pedidos plantas incidentes epi formacoes residuos'); if (n.diario === 2) E(2, 'diario verificacoes defeitos pedidos incidentes conversas'); if (n.diario === 3) E(3, 'diario verificacoes modelos defeitos pedidos incidentes epi formacoes conversas externos residuos');
     if (n.diario > 0 && n.diario < 3) { propria.add('incidentes'); propria.add('epi'); }
     if (n.agenda) L('tarefas escala contratos'.replace(' contratos', v ? ' contratos' : '')); E(n.agenda, 'tarefas'); if (n.agenda === 3) E(3, 'escala');
     if (n.equipa) L('epi formacoes'); if (n.equipa === 2) E(3, 'epi formacoes turmas'); if (n.equipa === 3) E(3, 'equipa epi formacoes turmas escala'); if (n.equipa) propria.delete('epi');

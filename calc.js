@@ -3,7 +3,7 @@
 (function (raiz) {
   const C = {};
   const r2 = (v) => { const n = Number(v) || 0; return Math.sign(n) * Math.round((Math.abs(n) + 1e-9) * 100) / 100; };
-  C.r2 = r2;
+  C.r2 = r2; C.r3 = (v) => Math.round(v * 1000) / 1000;
   // Lê números escritos à portuguesa: «1.234,56», «12,5», «12.5», «1.250» (mil duzentos e cinquenta).
   C.num = (t) => {
     if (typeof t === 'number') return isFinite(t) ? t : null;

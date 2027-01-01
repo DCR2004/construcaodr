@@ -122,14 +122,14 @@ $$;
 create or replace function public.pode_ler(papel text, col text) returns boolean language sql immutable set search_path = '' as $$
   select case papel
     when 'dono' then true when 'escritorio' then true
-    when 'encarregado' then col in ('config','clientes','artigos','obras','projetos','equipa','horas','ausencias','tarefas','diario','verificacoes','modelos','defeitos','pedidos','incidentes','epi','plantas','extras','subs','fornecedores','compras','locais','movs','artinfo','equip','usos','contratos','documentos','licencas','escolhas','conversas','formacoes','cargos','escala','turmas','atas','externos')
+    when 'encarregado' then col in ('config','clientes','artigos','obras','projetos','equipa','horas','ausencias','tarefas','diario','verificacoes','modelos','defeitos','pedidos','incidentes','epi','plantas','extras','subs','fornecedores','compras','locais','movs','artinfo','equip','usos','contratos','documentos','licencas','escolhas','conversas','formacoes','cargos','escala','turmas','atas','externos','residuos')
     when 'obra' then col in ('config','clientes','artigos','obras','projetos','equipa','horas','ausencias','tarefas','diario','verificacoes','modelos','defeitos','pedidos','incidentes','epi','plantas','locais','movs','artinfo','equip','usos','conversas','formacoes','cargos','escala','turmas')
     else false end;
 $$;
 create or replace function public.pode_escrever(papel text, col text) returns boolean language sql immutable set search_path = '' as $$
   select case papel
     when 'dono' then true when 'escritorio' then true
-    when 'encarregado' then col in ('obras','horas','ausencias','tarefas','diario','verificacoes','modelos','defeitos','pedidos','incidentes','epi','plantas','extras','compras','locais','movs','artinfo','equip','usos','licencas','conversas','formacoes','escala','turmas','atas','externos')
+    when 'encarregado' then col in ('obras','horas','ausencias','tarefas','diario','verificacoes','modelos','defeitos','pedidos','incidentes','epi','plantas','extras','compras','locais','movs','artinfo','equip','usos','licencas','conversas','formacoes','escala','turmas','atas','externos','residuos')
     when 'obra' then col in ('horas','ausencias','tarefas','diario','verificacoes','defeitos','pedidos','incidentes','movs','usos','conversas')
     else false end;
 $$;
@@ -139,17 +139,17 @@ create or replace function public.campos_ocultos(col text) returns text[] langua
     when 'equipa' then array['custoH','docs','fich','notas','vinculo','admissao','fimContrato','salario','subAlim','nif','niss','cc','nasc','morada','iban','exame','emerg','conta']
     when 'horas' then array['custoH','acr'] when 'ausencias' then array['notas','fotos']
     when 'obras' then array['limite','valor'] when 'movs' then array['custo'] when 'usos' then array['custo','custoH']
-    when 'equip' then array['custoH','compraV','compraD','historico'] when 'artigos' then array['custo']
+    when 'equip' then array['custoH','compraV','compraD'] when 'artigos' then array['custo']
     when 'extras' then array['custo','venda'] when 'subs' then array['valor','ret','fich'] when 'contratos' then array['valor']
     when 'tarefas' then array['valor'] when 'pedidos' then array['custoE'] when 'clientes' then array['nif','notas','tabela','etiquetas']
     when 'fornecedores' then array['nif','notas','docs','fich','nota10'] when 'escolhas' then array['verba','preco','opcoes']
     when 'config' then array['margem','iban','nib','email','caixa'] when 'documentos' then array['notas'] else array[]::text[] end;
 $$;
 create or replace function public.campos_ocultos_linha(col text) returns text[] language sql immutable set search_path = '' as $$
-  select case col when 'obras' then array['venda','custo'] when 'compras' then array['preco'] else array[]::text[] end;
+  select case col when 'obras' then array['venda','custo'] when 'compras' then array['preco'] when 'equip' then array['custo'] else array[]::text[] end;
 $$;
 create or replace function public.lista_de(col text) returns text language sql immutable set search_path = '' as $$
-  select case col when 'obras' then 'fases' when 'compras' then 'linhas' end;
+  select case col when 'obras' then 'fases' when 'compras' then 'linhas' when 'equip' then 'historico' end;
 $$;
 drop function if exists public.esconder(text, jsonb); drop function if exists public.repor_ocultos(text, jsonb, jsonb);
 create or replace function public.faltam(col text, campos text[], mostra jsonb) returns text[] language sql immutable set search_path = '' as $$
@@ -270,6 +270,71 @@ begin
   return recusas;
 end $$;
 
+-- ---------- histórico ----------
+-- Quem criou, mudou, apagou ou recuperou cada registo. Guarda só os campos que mudaram, durante 180 dias.
+create table if not exists public.historico (
+  n bigint generated always as identity primary key,
+  empresa_id uuid not null references public.empresas (id) on delete cascade,
+  colecao text not null, id text not null,
+  acao text not null check (acao in ('criou', 'mudou', 'apagou', 'recuperou')),
+  quem uuid, em timestamptz not null default clock_timestamp(),
+  campos jsonb not null default '{}'::jsonb
+);
+create index if not exists historico_empresa on public.historico (empresa_id, n desc);
+create index if not exists historico_registo on public.historico (empresa_id, colecao, id, n desc);
+create or replace function public.campos_mudados(velho jsonb, novo jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  select coalesce(jsonb_object_agg(k, jsonb_build_array(
+      case when pg_column_size(velho -> k) > 4000 then '"…"'::jsonb else velho -> k end, case when pg_column_size(novo -> k) > 4000 then '"…"'::jsonb else novo -> k end)), '{}')
+  from (select jsonb_object_keys(velho || novo) as k) x where velho -> k is distinct from novo -> k and k not in ('id', 'exemplo');
+$$;
+create or replace function public.anotar() returns trigger language plpgsql security definer set search_path = '' as $$
+declare a text; m jsonb := '{}'; u public.historico;
+begin
+  if new.colecao in ('feitas', 'mensagens') then return null; end if;
+  if tg_op = 'INSERT' then if new.apagado then return null; end if; a := 'criou';
+  elsif new.apagado and not old.apagado then a := 'apagou';
+  elsif new.apagado then return null;
+  elsif old.apagado then a := 'recuperou';
+  else
+    m := public.campos_mudados(old.dados, new.dados); if m = '{}'::jsonb then return null; end if; a := 'mudou';
+    -- várias gravações seguidas da mesma pessoa no mesmo registo contam como uma
+    select * into u from public.historico h where h.empresa_id = new.empresa_id and h.colecao = new.colecao and h.id = new.id order by h.n desc limit 1;
+    if u.n is not null and u.quem is not distinct from new.alterado_por and u.em > clock_timestamp() - interval '10 minutes' and u.acao in ('criou', 'mudou') then
+      if u.acao = 'mudou' then update public.historico h set em = clock_timestamp(), campos = u.campos || (select coalesce(jsonb_object_agg(e.key, case when u.campos ? e.key then jsonb_build_array(u.campos -> e.key -> 0, e.value -> 1) else e.value end), '{}') from jsonb_each(m) e) where h.n = u.n; end if;
+      return null;
+    end if;
+  end if;
+  insert into public.historico (empresa_id, colecao, id, acao, quem, campos) values (new.empresa_id, new.colecao, new.id, a, new.alterado_por, m);
+  if random() < 0.02 then delete from public.historico h where h.empresa_id = new.empresa_id and h.em < now() - interval '180 days'; end if;
+  return null;
+end $$;
+drop trigger if exists registos_anotar on public.registos;
+create trigger registos_anotar after insert or update on public.registos for each row execute function public.anotar();
+-- Só a gestão o lê. «antes» é o último número já lido, para pedir a página seguinte.
+create or replace function public.ver_historico(emp uuid, col text default null, reg text default null, antes bigint default null)
+returns table (n bigint, colecao text, id text, acao text, quem uuid, email text, trab text, em timestamptz, campos jsonb, dados jsonb)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.ve_tudo(emp) then raise exception 'Só a gestão vê o histórico.' using errcode = '42501'; end if;
+  return query select h.n, h.colecao, h.id, h.acao, h.quem, m.email, m.trab, h.em, h.campos, r.dados
+    from public.historico h left join public.membros m on m.empresa_id = emp and m.user_id = h.quem left join public.registos r on r.empresa_id = emp and r.colecao = h.colecao and r.id = h.id
+    where h.empresa_id = emp and (col is null or h.colecao = col) and (reg is null or h.id = reg) and (antes is null or h.n < antes) order by h.n desc limit 100;
+end $$;
+create or replace function public.ver_apagados(emp uuid) returns table (colecao text, id text, dados jsonb, em timestamptz, email text, trab text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.ve_tudo(emp) then raise exception 'Só a gestão vê o que foi apagado.' using errcode = '42501'; end if;
+  return query select r.colecao, r.id, r.dados, r.servidor_em, m.email, m.trab from public.registos r left join public.membros m on m.empresa_id = emp and m.user_id = r.alterado_por
+    where r.empresa_id = emp and r.apagado and r.dados <> '{}'::jsonb and r.colecao not in ('feitas', 'mensagens', 'config') and (r.colecao <> 'cargos' or public.papel_em(emp) = 'dono') order by r.servidor_em desc limit 300;
+end $$;
+-- Apagar de vez: o conteúdo desaparece da base e do histórico. Só o dono, e só o que já estava apagado.
+create or replace function public.limpar_apagado(emp uuid, col text, reg text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.exigir_dono(emp);
+  update public.registos r set dados = '{}'::jsonb where r.empresa_id = emp and r.colecao = col and r.id = reg and r.apagado; if not found then raise exception 'Este registo não está apagado.'; end if;
+  delete from public.historico h where h.empresa_id = emp and h.colecao = col and h.id = reg;
+end $$;
+
 -- O acesso atual de quem pede. «marca» muda quando muda a função, o cargo ou a lista das suas obras: a aplicação volta então a ler tudo.
 create or replace function public.estado_acesso(emp uuid) returns jsonb language sql stable security definer set search_path = '' as $$
   select (a - array['o', 'p', 'c', 's']) || jsonb_build_object('marca', md5(a::text)) from public.acesso_de(emp, auth.uid()) a where a is not null;
@@ -367,6 +432,8 @@ alter table public.convites enable row level security;
 alter table public.registos enable row level security;
 alter table public.partilhas enable row level security;
 alter table public.respostas enable row level security;
+alter table public.historico enable row level security;
+revoke all on public.historico from anon, authenticated;
 revoke all on public.empresas, public.membros, public.convites, public.registos, public.partilhas, public.respostas from anon, authenticated;
 grant select on public.empresas, public.membros, public.convites, public.registos, public.partilhas, public.respostas to authenticated;
 grant update (nome) on public.empresas to authenticated;
@@ -388,7 +455,7 @@ drop policy if exists res_ler on public.respostas; create policy res_ler on publ
 drop policy if exists res_mudar on public.respostas; create policy res_mudar on public.respostas for update to authenticated using (public.ve_tudo(empresa_id)) with check (public.ve_tudo(empresa_id));
 
 revoke all on all functions in schema public from public, anon, authenticated;
-grant execute on function public.papel_em(uuid), public.ve_tudo(uuid), public.uuid_ou_nulo(text), public.puxar(uuid, timestamptz, int), public.empurrar(uuid, jsonb),
+grant execute on function public.papel_em(uuid), public.ve_tudo(uuid), public.uuid_ou_nulo(text), public.puxar(uuid, timestamptz, int), public.empurrar(uuid, jsonb), public.ver_historico(uuid, text, text, bigint), public.ver_apagados(uuid), public.limpar_apagado(uuid, text, text),
   public.minhas_empresas(), public.criar_empresa(text), public.estado_acesso(uuid), public.ve_zona(uuid, text), public.pode_partilhar(uuid), public.convidar(uuid, text, text, text, text), public.mudar_membro(uuid, uuid, text, text, text), public.apagar_empresa(uuid, text) to authenticated;
 grant execute on function public.abrir_partilha(text), public.responder_partilha(text, jsonb) to anon, authenticated;
 
