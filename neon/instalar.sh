@@ -8,8 +8,8 @@ $N buckets list "${P[@]}" -o json | jq -e '[.. | objects | select(.name? == "ane
 URL=$($N connection-string "${P[@]}" | tail -1); [ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$URL"
 npm --prefix ../servidor ci --omit=dev --no-audit --no-fund >/dev/null; (cd ../servidor && DATABASE_URL="$URL" node servidor.mjs preparar)
 (cd .. && node construir.mjs); npm ci --no-audit --no-fund >/dev/null; npm run -s juntar
-$N functions deploy construcaodr --src dist/f --no-bundle "${P[@]}" -o json >/dev/null
+# Sites que podem usar este servidor, além do próprio endereço.
+$N functions deploy construcaodr --src dist/f --no-bundle --config-var "CDR_ORIGENS=${CDR_ORIGENS:-https://dcr2004.github.io}" "${P[@]}" -o json >/dev/null
 $N functions get construcaodr "${P[@]}" -o json | jq -r '[.. | objects | .invocation_url? // empty][0]' > dist/endereco; E=$(cat dist/endereco); echo "Site: $E"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "Site: $E" >> "$GITHUB_STEP_SUMMARY"
 for i in $(seq 12); do c=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"t":"x"}' "${E%/}/rest/v1/rpc/abrir_partilha" || true); [ "$c" = 200 ] && break; sleep 5; done; [ "$c" = 200 ] && curl -sf "${E%/}/" | grep -q ConstruçãoDR && echo "O site responde." || { echo "O site não respondeu ($c)."; exit 1; }
-# Só enquanto não há contas: o código que cria a primeira (deixa de aparecer depois).
-(cd ../servidor && DATABASE_URL="$URL" node -e "const pg=require('pg');(async()=>{const c=new pg.Client(process.env.DATABASE_URL);await c.connect();const n=(await c.query('select count(*)::int n from auth.users')).rows[0].n;if(!n)console.log('Código da primeira conta: '+(await c.query(\"select valor from auth.definicoes where chave='codigo'\")).rows[0].valor);await c.end()})()")
+curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: https://dcr2004.github.io' -H 'Access-Control-Request-Method: POST' "${E%/}/rest/v1/rpc/puxar" | grep -i '^access-control-allow-origin: https://dcr2004.github.io' || { echo "O site no GitHub não está autorizado."; exit 1; }

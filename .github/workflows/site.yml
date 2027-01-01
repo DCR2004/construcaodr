@@ -20,6 +20,8 @@ jobs:
       - run: npm run test:servidor
       - name: O mesmo ensaio com o programa que vai para a Neon
         run: (cd neon && npm ci --no-audit --no-fund) && ALVO=neon npm run test:servidor
+      - name: O mesmo ensaio com o site no GitHub e os dados na Neon
+        run: ALVO=neon SITIO=github npm run test:servidor
   neon:
     needs: testes
     if: github.ref == 'refs/heads/main'
@@ -33,7 +35,7 @@ jobs:
       - name: Instalar na Neon
         run: if [ -z "$NEON_API_KEY" ]; then echo "::notice::Falta o segredo NEON_API_KEY."; else bash neon/instalar.sh; fi
   publicar:
-    needs: testes
+    needs: [testes, neon]
     # O GitHub Pages gratuito só publica repositórios públicos.
     if: github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
@@ -42,6 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node construir.mjs
+        env: { CDR_URL: "https://br-aged-bonus-bgbguphz-construcaodr.compute.c-9.eu-central-1.aws.neon.tech" }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
