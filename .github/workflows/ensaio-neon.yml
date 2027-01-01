@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       projeto: { description: "Id do projeto de ensaio na Neon", required: true }
+      so: { description: "Só «seguranca», sobre um ensaio já feito", required: false, default: "" }
 permissions: { contents: read }
 jobs:
   ensaio:
     runs-on: ubuntu-latest
-    env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}", PROJ: "${{ inputs.projeto }}" }
+    env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}", PROJ: "${{ inputs.projeto }}", SO: "${{ inputs.so }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
