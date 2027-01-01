@@ -4,6 +4,7 @@ Gestão para empresas de construção civil, com o design do AgroDR. Página em 
 **Onde corre:** site no GitHub Pages; contas, dados e ficheiros na Neon ([neon/](neon/LEIA-ME.md)) ou no seu servidor ([servidor/](servidor/LEIA-ME.md)), com o mesmo código (`servidor/nucleo.mjs`) e a mesma base (`db/schema.sql`). Sem servidor, guarda no navegador.
 
 - `calc.js`, `contas.js` cálculos · `catalogo.js`, `modelos.js` catálogos e modelos de partida · `dados.js` gravação, ficheiros e preferências · `pdf.js` PDF
+- `index.html` apresentação do site · `app.html` a aplicação · `marca.js` mudar de empresa, logótipo, cabeçalhos e rodapés, dados a partir do NIF (VIES) · `financas.js` resumo financeiro, contas-correntes, banco, orçamento anual, despesas fixas, plano de pagamentos
 - `app.js` estrutura, orçamentos, clientes, catálogo · `registos.js` listas e formulários · `modulos.js` definição dos registos
 - `gestao.js` agenda, ponto, horas, stock, compras, tesouraria, relatórios, importação, «O meu trabalho» · `obra.js` projetos, obra, plano, autos, verificações, plantas
 - `auto.js` motor das automações, igual no navegador e no servidor · `automacoes.js` ecrãs das automações e mensagens · `mais.js` licenças, escolhas, conversas, formação, satisfação, tempo (IPMA), ligações privadas

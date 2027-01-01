@@ -2,13 +2,13 @@
 (function () {
   const COLS = ['config', 'clientes', 'artigos', 'orcamentos', 'obras',
     'projetos', 'oportunidades', 'equipa', 'horas', 'ausencias', 'tarefas', 'diario', 'verificacoes', 'modelos', 'defeitos', 'pedidos', 'incidentes', 'epi', 'plantas', 'extras', 'autos', 'subs', 'fornecedores', 'compras', 'consultas', 'locais', 'movs', 'artinfo', 'equip', 'usos', 'contas', 'contratos', 'documentos',
-    'licencas', 'escolhas', 'conversas', 'formacoes', 'inqueritos', 'mensagens', 'regras', 'feitas'], CH = 'construcaodr:v1';
+    'licencas', 'escolhas', 'conversas', 'formacoes', 'inqueritos', 'mensagens', 'regras', 'feitas', 'fixas', 'extrato'], CH = 'construcaodr:v1';
   const S = { d: {}, modo: '', estado: 'ok', erro: '', ouvir: () => {}, mudou: () => {} };
   COLS.forEach((c) => { S.d[c] = {}; });
   const limpo = (o) => JSON.parse(JSON.stringify(o));
   let db = null; const espera = new Map(), ocupado = new Set();
   const diz = (e, erro = '') => { S.estado = e; S.erro = erro; S.ouvir(); };
-  const gravarLocal = () => { try { localStorage.setItem(CH, JSON.stringify(S.d)); diz('ok'); } catch (e) { diz('erro', 'Este navegador não deixou guardar. Descarregue uma cópia de segurança.'); } };
+  const gravarLocal = () => { if (S.demo) return diz('ok'); try { localStorage.setItem(CH, JSON.stringify(S.d)); diz('ok'); } catch (e) { diz('erro', 'Este navegador não deixou guardar. Descarregue uma cópia de segurança.'); } };
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
   // Uma escrita de cada vez por documento; a mais recente substitui a que está à espera.
   async function escoar(k) {
@@ -44,6 +44,7 @@
   S.iniciar = async (demora) => {
     const t = setTimeout(demora, 10000);
     if (window.claude && window.claude.use) { try { db = await window.claude.use('db'); } catch (e) { db = null; } }
+    if (!db && window.NUVEM && NUVEM.demo) { S.modo = 'local'; S.demo = true; clearTimeout(t); return; }
     if (!db && window.NUVEM && NUVEM.ativa()) { S.modo = 'nuvem'; clearTimeout(t); return NUVEM.iniciar(S); }
     if (!db) {
       S.modo = 'local';
@@ -65,8 +66,8 @@
   };
   // Preferências de quem está a usar (o seu trabalho). Na página: guardadas na conta da pessoa; fora dela: neste navegador.
   S.eu = {}; let euDoc = null;
-  S.lerEu = async () => { if (S.modo === 'nuvem') { S.eu = NUVEM.eu(); return; } try { S.eu = JSON.parse(localStorage.getItem(CH + ':eu') || '{}') || {}; } catch (e) { S.eu = {}; } if (!db) return; try { const u = await window.claude.use('user'), id = u && await u.id(); if (!id) return; euDoc = db.doc('data/users/' + id + '/eu'); const s = await euDoc.get(); if (s.exists) S.eu = limpo(s.data()); } catch (e) { euDoc = null; } };
-  S.guardarEu = async (v) => { S.eu = v; if (S.modo === 'nuvem') return NUVEM.guardarEu(v); try { localStorage.setItem(CH + ':eu', JSON.stringify(v)); } catch (e) { /* fica na conta */ } if (euDoc) { try { await euDoc.set(limpo(v)); } catch (e) { return false; } } return true; };
+  S.lerEu = async () => { if (S.demo) return; if (S.modo === 'nuvem') { S.eu = NUVEM.eu(); return; } try { S.eu = JSON.parse(localStorage.getItem(CH + ':eu') || '{}') || {}; } catch (e) { S.eu = {}; } if (!db) return; try { const u = await window.claude.use('user'), id = u && await u.id(); if (!id) return; euDoc = db.doc('data/users/' + id + '/eu'); const s = await euDoc.get(); if (s.exists) S.eu = limpo(s.data()); } catch (e) { euDoc = null; } };
+  S.guardarEu = async (v) => { S.eu = v; if (S.demo) return true; if (S.modo === 'nuvem') return NUVEM.guardarEu(v); try { localStorage.setItem(CH + ':eu', JSON.stringify(v)); } catch (e) { /* fica na conta */ } if (euDoc) { try { await euDoc.set(limpo(v)); } catch (e) { return false; } } return true; };
   S.emEdicao = () => false; S.COLS = COLS;
   // Fotografias e ficheiros: ficam no espaço de ficheiros da página; nos registos fica só a referência.
   let fich; S.ficheiros = async () => { if (S.modo === 'nuvem') return NUVEM.ficheiros; if (fich === undefined) { fich = null; if (window.claude && window.claude.use) { try { fich = await window.claude.use('assets'); } catch (e) { fich = null; } } } return fich; };

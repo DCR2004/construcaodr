@@ -1,7 +1,7 @@
 // Abre todos os ecrãs, com dados de exemplo e vazio, em 3 larguras; e abre todos os formulários.
 const { chromium } = require('./pw.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'), out = process.argv[2] || '/tmp/cdr-fumo'; fs.mkdirSync(out, { recursive: true });
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }, srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'x/y' }); fs.createReadStream(f).pipe(r); });
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }, srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'app.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'x/y' }); fs.createReadStream(f).pipe(r); });
 (async () => {
   await new Promise((ok) => srv.listen(0, ok)); const U = 'http://127.0.0.1:' + srv.address().port + '/', b = await chromium.launch(), er = new Set();
   await Promise.all([[1280, 800, 1], [390, 844, 1], [720, 900, 1], [390, 844, 0]].map(async ([w, h, cheio]) => {

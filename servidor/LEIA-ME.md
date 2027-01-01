@@ -12,7 +12,7 @@ O mesmo programa que corre na Neon. Serve o site, guarda os dados em PostgreSQL 
    ```
 3. Copie o projeto e instale: `sudo -u construcaodr git clone https://github.com/DCR2004/construcaodr /opt/construcaodr/app`, depois `cd /opt/construcaodr/app`, `sudo -u construcaodr npm --prefix servidor ci --omit=dev` e `sudo -u construcaodr node construir.mjs`.
 4. Copie `servidor/construcaodr.service` para `/etc/systemd/system/` e corra `sudo systemctl enable --now construcaodr`.
-5. Veja o **código de arranque** com `sudo journalctl -u construcaodr | grep arranque`, abra `http://ENDEREÇO:8090` e crie a primeira conta com ele.
+5. Abra `http://ENDEREÇO:8090` e crie a sua conta. Qualquer pessoa que chegue ao endereço pode criar a sua e só vê as empresas que criar ou para que for convidada. Para exigir convite, ponha `CDR_FECHADO=1`: a primeira conta pede então o **código de arranque**, que aparece em `sudo journalctl -u construcaodr | grep arranque`.
 
 ## HTTPS
 Por `http://` o site funciona, mas os telemóveis só deixam instalá-lo, abri-lo sem rede, ligar a câmara do leitor e receber notificações por `https://`. Ponha à frente um servidor com certificado (por exemplo o Caddy), com `CDR_PROXY=1`. Não abra a porta 8090 à Internet.

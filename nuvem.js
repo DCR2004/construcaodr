@@ -2,15 +2,19 @@
 // dispositivo (IndexedDB) e segue para o servidor quando houver rede.
 (function () {
   const CF = window.CDR_CONFIG || {}, URL_ = String(CF.url || '').replace(/\/+$/, ''), K = 'cdr:', N = (window.NUVEM = { papel: '', emp: null, pend: 0, rede: true, empresas: [] });
-  N.ativa = () => !!URL_ && !(window.claude && window.claude.use) && localStorage.getItem(K + 'so-aqui') !== '1';
+  N.demo = /[?&]demo\b/.test(location.search);
+  N.ativa = () => !N.demo && !!URL_ && !(window.claude && window.claude.use) && localStorage.getItem(K + 'so-aqui') !== '1';
   N.configurada = () => !!URL_ && !(window.claude && window.claude.use);
   const ler = (k) => { try { return JSON.parse(localStorage.getItem(K + k)); } catch (e) { return null; } }, por = (k, v) => { try { if (v == null) localStorage.removeItem(K + k); else localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* sem espaço: fica só em memória */ } };
+
+  // Ligação de um convite: #convite=CODIGO&email=pessoa@exemplo.pt
+  N.convite = null; { const q = /^#convite=([A-Za-z0-9-]{4,20})(?:&email=(.+))?$/.exec(location.hash); if (q) { let em = ''; try { em = decodeURIComponent(q[2] || ''); } catch (e) { /* ligação estragada */ } N.convite = { cod: q[1], email: em }; history.replaceState(null, '', location.pathname); } }
 
   // ---------- pedidos ----------
   let sess = ler('sessao'), renova = null; const seg = () => Math.floor(Date.now() / 1000);
   const pedir = async (cam, o = {}) => { let r; try { r = await fetch(URL_ + cam, { ...o, headers: { apikey: CF.chave, ...(o.headers || {}) } }); } catch (e) { N.rede = false; throw Object.assign(new Error('Sem ligação à Internet.'), { semRede: true }); } N.rede = true; if (r.ok) return r; let m = '', c = ''; try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || ''; c = j.error_code || j.code || ''; } catch (e) { /* sem corpo */ } throw Object.assign(new Error(m || 'Erro ' + r.status), { status: r.status, cod: c }); };
   const J = { 'Content-Type': 'application/json' };
-  const guardaS = (j) => { sess = j ? { at: j.access_token, rt: j.refresh_token, exp: j.expires_at || seg() + (j.expires_in || 3600), id: j.user ? j.user.id : sess && sess.id, email: j.user ? j.user.email : sess && sess.email, meta: j.user ? j.user.user_metadata || {} : (sess && sess.meta) || {} } : null; por('sessao', sess); };
+  const guardaS = (j) => { sess = j ? { at: j.access_token, rt: j.refresh_token, exp: j.expires_at || seg() + (j.expires_in || 3600), id: j.user ? j.user.id : sess && sess.id, email: j.user ? j.user.email : sess && sess.email, meta: j.user ? j.user.user_metadata || {} : (sess && sess.meta) || {}, rec: j.user ? !!j.user.recuperar : sess && sess.rec } : null; por('sessao', sess); };
   const auth = async (cam, corpo) => { const j = await (await pedir('/auth/v1/' + cam, { method: 'POST', headers: J, body: JSON.stringify(corpo) })).json(); if (j.access_token) guardaS(j); return j; };
   const token = async (forcar) => {
     const g = ler('sessao'); if (g && sess && g.id === sess.id && g.exp > sess.exp) sess = g; // outra janela já renovou
@@ -26,6 +30,12 @@
   const aqui = () => location.origin + location.pathname;
   N.entrar = (email, senha) => auth('token?grant_type=password', { email, password: senha });
   N.registar = (email, senha, nome, codigo) => auth('signup', { email, password: senha, data: { nome, codigo } });
+  const postA = async (c, b) => json(await com('/auth/v1/' + c, { method: 'POST', headers: J, body: JSON.stringify(b) }));
+  N.aceitar = async (codigo) => { const r = await postA('aceitar', { codigo }); por('empresa:' + sess.id, r.empresa); return r.empresa; };
+  N.recuperacao = async (password) => { const r = await postA('recuperacao', { password }); sess.rec = true; por('sessao', sess); return r.codigo; };
+  N.recuperar = (email, codigo, password) => auth('recover', { email, codigo, password });
+  N.nif = async (n) => json(await com('/auth/v1/nif?n=' + n));
+  N.renomear = (nome) => N.rest('empresas?id=eq.' + N.emp.id, { method: 'PATCH', body: { nome } }).then(() => { N.emp.nome = nome; por('empresas:' + sess.id, N.empresas); });
   N.codigo = async (email) => (await json(await com('/auth/v1/codigo?empresa=' + N.emp.id + '&email=' + encodeURIComponent(email)))).codigo;
   N.reporSenha = async (pessoa) => (await json(await com('/auth/v1/repor', { method: 'POST', headers: J, body: JSON.stringify({ empresa: N.emp.id, pessoa }) }))).senha;
   N.mudarConta = async (campos) => { const u = await json(await com('/auth/v1/user', { method: 'PUT', headers: J, body: JSON.stringify(campos) })); if (sess && u) { sess.meta = u.user_metadata || {}; sess.email = u.email; por('sessao', sess); } return u; };
@@ -93,12 +103,13 @@
 
   // ---------- arranque ----------
   N.iniciar = async (S_) => {
-    S = S_; if (!sess) await CONTA.entrar();
+    S = S_; let av = ''; if (!sess) await CONTA.entrar(); if (/^#(entrar|criar)$/.test(location.hash)) history.replaceState(null, '', location.pathname);
     for (;;) {
+      if (N.convite) { const k = N.convite; N.convite = null; if (k.email && k.email.toLowerCase() !== sess.email) av = 'O convite é para ' + k.email + ', mas está na conta ' + sess.email + '. Saia e entre com a conta certa.'; else try { await N.aceitar(k.cod); } catch (e) { av = e.semRede ? 'Sem rede: abra de novo a ligação do convite quando houver ligação.' : e.message; } }
       try { N.empresas = await N.rpc('minhas_empresas'); por('empresas:' + sess.id, N.empresas); } catch (e) { if (!sess) { await CONTA.entrar(e.message); continue; } N.empresas = ler('empresas:' + sess.id) || []; if (!e.semRede && !N.empresas.length) throw e; if (!N.empresas.length) { await CONTA.semRede(); continue; } }
       const q = ler('empresa:' + sess.id); N.emp = N.empresas.find((x) => x.id === q) || (N.empresas.length === 1 ? N.empresas[0] : null); if (!N.emp) { const id = await CONTA.escolher(N.empresas); if (!id) { await CONTA.entrar(); continue; } por('empresa:' + sess.id, id); continue; } break;
     }
-    N.papel = N.emp.papel;
+    N.papel = N.emp.papel; if (av) setTimeout(() => APP.avisar(av), 600);
     const regs = await tx('regs', 'readonly', (s) => s.index('e').getAll(pre())).catch(() => []), mudouP = ler('papel:' + pre()) !== N.papel + '|' + (N.emp.trab || '');
     regs.forEach((r) => { if (!S.d[r.c] || (mudouP && !r.p)) return; if (r.v) S.d[r.c][r.id] = r.v; T.set(chave(r.c, r.id), r.ts); if (r.p) pend.set(chave(r.c, r.id), { c: r.c, id: r.id, v: r.v, ts: r.ts }); });
     if (window.BroadcastChannel) { canal = new BroadcastChannel('cdr:' + pre()); canal.onmessage = (ev) => { let d = false; ev.data.forEach((x) => { const k = chave(x.c, x.id); if ((T.get(k) || 0) >= x.ts) return; T.set(k, x.ts); pend.set(k, x); if (x.v) S.d[x.c][x.id] = x.v; else delete S.d[x.c][x.id]; d = true; }); if (d) S.mudou(); breve(1500); }; }
@@ -108,6 +119,7 @@
   N.eu = () => ({ ...(ler('eu:' + pre()) || (sess.meta || {}).cdr || {}), papel: { dono: 'gestao' }[N.papel] || N.papel, ...(N.emp.trab ? { trab: N.emp.trab } : {}) });
   N.guardarEu = async (v) => { por('eu:' + pre(), v); try { await N.mudarConta({ data: { cdr: v } }); return true; } catch (e) { return false; } };
   N.mudarEmpresa = (id) => { por('empresa:' + sess.id, id); location.hash = 'painel'; location.reload(); };
+  N.sessoes = async () => { await com('/auth/v1/logout', { method: 'POST', headers: J, body: '{}' }); };
   // Ao sair, os dados da empresa são retirados deste dispositivo.
-  N.sair = async () => { const p = sess.id + '|', faixa = IDBKeyRange.bound(p, p + '\uffff'); try { await com('/auth/v1/logout', { method: 'POST', headers: J, body: JSON.stringify({ refresh_token: sess.rt }) }); } catch (e) { /* sem rede: sai na mesma */ } await tx('regs', 'readwrite', (s) => s.delete(faixa)).catch(() => {}); await tx('fich', 'readwrite', (s) => s.delete(faixa)).catch(() => {}); const id = sess && sess.id; Object.keys(localStorage).filter((k) => k.startsWith(K) && id && k.includes(id)).forEach((k) => localStorage.removeItem(k)); guardaS(null); location.hash = ''; location.reload(); };
+  N.sair = async () => { const p = sess.id + '|', faixa = IDBKeyRange.bound(p, p + '\uffff'); try { await com('/auth/v1/logout', { method: 'POST', headers: J, body: JSON.stringify({ refresh_token: sess.rt }) }); } catch (e) { /* sem rede: sai na mesma */ } await tx('regs', 'readwrite', (s) => s.delete(faixa)).catch(() => {}); await tx('fich', 'readwrite', (s) => s.delete(faixa)).catch(() => {}); const id = sess && sess.id; Object.keys(localStorage).filter((k) => k.startsWith(K) && id && k.includes(id)).forEach((k) => localStorage.removeItem(k)); guardaS(null); location.hash = 'entrar'; location.reload(); };
 })();

@@ -25,6 +25,17 @@
   C.margemDe = (custo, preco) => (custo == null || !preco ? null : (1 - custo / preco) * 100);
 
   // Custo de um artigo por unidade, separado por natureza. Um «trabalho» soma os seus componentes.
+  // ---------- conjuntos: artigos que vão juntos no orçamento ----------
+  C.kitDe = (a, base) => (a && a.tipo !== 'trabalho' ? a.kit || ((base || {})[a.id] || {}).kit || [] : []);
+  // Artigos iguais que só mudam na medida («Boquilha de 16 mm», «Boquilha de 20 mm») formam uma família.
+  C.familia = (a) => a.ramo + '|' + a.tipo + '|' + a.un + '|' + String(a.nome).toLowerCase().replace(/\d+(?:[.,×x]\d+)*/g, '#').replace(/\s+/g, ' ').trim();
+  C.medidas = (a, mapa) => { if (!/\d/.test(a.nome)) return [a]; const f = C.familia(a); return Object.values(mapa).filter((x) => C.familia(x) === f).sort((x, y) => String(x.nome).localeCompare(y.nome, 'pt', { numeric: true })); };
+  // Quantidade para n unidades; o que se compra à peça arredonda para cima.
+  C.qKit = (q, n, un) => { const v = Math.round(q * n * 1e4) / 1e4; return ['un', 'saco', 'tubo'].includes(un) ? Math.ceil(v) : Math.round(v * 100) / 100; };
+  // O que a empresa costuma pôr no mesmo capítulo que este artigo: em pelo menos 3 capítulos e em 60% das vezes.
+  C.costuma = (id, orcs, fora) => { const m = {}; let n = 0; orcs.forEach((o) => o.caps.forEach((c) => { const l = c.linhas.find((x) => x.art === id && x.q > 0); if (!l) return; n++; const v = new Set(); c.linhas.forEach((x) => { if (x.art && x.art !== id && x.q > 0 && !v.has(x.art)) { v.add(x.art); (m[x.art] = m[x.art] || []).push(x.q / l.q); } }); })); if (n < 3) return []; return Object.entries(m).filter(([k, v]) => !fora.has(k) && v.length >= 3 && v.length / n >= 0.6).map(([k, v]) => ({ id: k, q: [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)], hab: Math.round(v.length / n * 100) })).sort((a, b) => b.hab - a.hab).slice(0, 6); };
+  // Artigos do capítulo que têm conjunto e a que faltam acessórios.
+  C.faltaKit = (cap, mapa, base) => { const tem = new Set(cap.linhas.filter((l) => l.art && mapa[l.art]).map((l) => C.familia(mapa[l.art]))); return cap.linhas.filter((l) => l.art && mapa[l.art] && l.q > 0 && !l.semKit).map((l) => ({ l, faltam: C.kitDe(mapa[l.art], base).filter((k) => mapa[k.id] && !tem.has(C.familia(mapa[k.id]))) })).filter((x) => x.faltam.length); };
   C.custoArtigo = (art, mapa) => {
     const out = { material: 0, mao: 0, servico: 0, horas: 0, custo: 0, falta: [] };
     const junta = (a, q) => {

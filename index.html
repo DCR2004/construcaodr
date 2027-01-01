@@ -2,54 +2,145 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<title>ConstruçãoDR</title>
-<meta name="claude:search" content="ConstruçãoDR: sistema de gestão para empresas de construção civil. Clientes, catálogos de eletricista, canalizador, drywall e pedreiro, orçamentos com margem à vista, versões, PDF, projetos com várias obras, diário, plano, equipa e horas, inventário, compras, autos de medição, despesas e controlo do orçamento de cada obra. Automações, mensagens prontas, licenças e satisfação dos clientes. Aplicação de gestão com barra superior verde, menu lateral por secções e quadros brancos sobre cinzento.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css">
-<!--site<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-32.png"><link rel="apple-touch-icon" href="icones/icone-180.png"><meta name="theme-color" content="#37a864">site-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConstruçãoDR · gestão de empresas de construção</title>
+<meta name="description" content="ConstruçãoDR: orçamentos, obras, diário, equipa, inventário, compras e parte financeira para empresas de todas as áreas da construção civil.">
+<meta name="author" content="Diogo Rodrigues">
+<meta name="theme-color" content="#37a864">
+<link rel="icon" href="icones/icone-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--g:#37a864;--g2:#2c8f53;--g3:#e7f5ec;--ink:#444;--mut:#6f7671;--line:#e3e6e3;--fundo:#f4f6f4}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Open Sans","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--g2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.cab{position:sticky!important;top:0;z-index:5;background:var(--g);color:#fff}
+header .wrap{display:flex;align-items:center;gap:18px;min-height:60px}
+.marca{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:20px}.marca b{font-weight:700}
+header nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}header nav a{color:#fff;text-decoration:none;font-size:15px;opacity:.95}
+.bt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--g2);background:#fff;color:var(--g2);text-decoration:none;font-weight:600;font-size:15px}
+.bt.p{background:var(--g2);color:#fff}.bt.w{background:#fff;color:var(--g2);border-color:#fff}.bt.o{background:transparent;color:#fff;border-color:#fff}
+.hero{background:linear-gradient(135deg,var(--g) 0%,var(--g2) 100%);color:#fff;padding:56px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-size:40px;line-height:1.15;margin:0 0 14px;font-weight:600}.hero p{font-size:18px;margin:0 0 22px;opacity:.95}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.ecra{background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:16px}
+.ecra .barra{height:10px;border-radius:5px;background:var(--g3);margin:8px 0}.ecra .barra i{display:block;height:100%;border-radius:5px;background:var(--g)}
+.ecra .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.ecra .kp div{background:var(--fundo);border-radius:8px;padding:8px;font-size:12px}.ecra .kp b{display:block;font-size:18px;color:var(--g2)}
+section{padding:56px 0}section.cinza{background:var(--fundo)}
+h2{font-size:28px;margin:0 0 8px;font-weight:600;color:#333}.sub{max-width:760px;color:var(--mut);margin:0 0 26px;font-size:17px}
+.grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{margin:10px 0 6px;font-size:18px;color:#333}.card p{margin:0;font-size:15px;color:#555}.card ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:#555}
+.ic{width:44px;height:44px;border-radius:10px;background:var(--g3);display:grid;place-items:center;color:var(--g2)}
+.passos{counter-reset:p;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.passos .card::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-weight:700}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:600;color:#333}
+footer{background:#2f3a33;color:#cfd8d2;padding:28px 0;font-size:14px}footer a{color:#fff}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero h1{font-size:30px}header .wrap{flex-wrap:wrap}header .bt{margin-left:auto}header nav{order:9;width:100%;margin:0;gap:2px 8px;justify-content:space-between}header nav a{padding:4px 0 8px;font-size:12.5px}.bt{text-align:center;line-height:1.2;margin-block:4px}}@media (max-width:480px){header .wrap{gap:0 8px}header .bt{padding:9px 8px;font-size:13px}.ecra .kp b{font-size:15px;white-space:nowrap}.ecra .kp div{padding:8px 6px}}
+.sessao{background:#e8f4ec;color:#1f5133;font-size:14px}.sessao .wrap{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}.sessao button{border:1px solid #2f8f5b;background:#fff;color:#2f8f5b;border-radius:8px;padding:5px 12px;font:inherit;font-weight:600;cursor:pointer}header .bt{white-space:nowrap}
+.cab .bt{min-height:40px}html{scroll-padding-top:76px;scroll-behavior:smooth}.card .ic .ic{width:auto;height:auto;background:none}
+.ramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:6px}.ramos .card{display:flex;gap:12px;align-items:center}.ramos b{color:#333}
+.vistas{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}.vistas figure{margin:0}.vistas img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002}.vistas figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+footer a{white-space:nowrap}:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+@media (max-width:820px){.vistas{grid-template-columns:1fr}section{padding:40px 0}html{scroll-padding-top:120px}}.arg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.arg .card h3{margin-top:0}.ars{list-style:none;padding:0!important;margin:0!important}.ars li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:15px}.ars li span{color:var(--g2);display:flex}.conta{display:flex;gap:8px}
+@media (max-width:820px){.conta{margin-left:auto}header .conta .bt{margin-left:0}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div class="topbar" role="banner">
-  <button type="button" class="hamb" data-a="menu" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu"></button>
-  <a class="brand" href="#painel"><span id="logo"></span><span>Construção<b>DR</b></span></a>
-  <nav class="apps" id="apps" aria-label="Atalhos"></nav>
-  <div class="tb-r"><span id="guardado" role="status"></span><claude-share></claude-share><a class="bell" id="bell" href="#painel" title="A tratar" aria-label="A tratar"></a><a class="avatar" id="avatar" href="#empresa" title="Empresa" aria-label="Empresa">DR</a></div>
-</div>
-<div class="subbar">
-  <div class="secname" id="secname"></div><div class="farm" id="nomeEmp"></div><div class="acts" id="acts"></div>
-</div>
-<div class="app">
-  <div class="fundo" data-a="menu"></div>
-  <nav class="side" id="menu" aria-label="Menu principal"></nav>
-  <main id="main" tabindex="-1">
-    <div class="cab-fixo" id="fixo"></div>
-    <div id="banner"></div>
-    <div id="ecra"><p class="vazio" id="abrir">A abrir os dados…</p></div>
-    <p class="pe">ConstruçãoDR · Desenvolvedor: <b>Diogo Rodrigues</b></p>
-  </main>
-</div>
-<dialog id="dlg"></dialog>
-<div id="aviso" role="status" hidden></div>
+<header class="cab"><div class="wrap">
+  <a class="marca" href="./"><span data-logo></span><span>Construção<b>DR</b></span></a>
+  <nav aria-label="Secções"><a href="#funcionalidades">Funcionalidades</a><a href="#areas">Áreas</a><a href="#como">Como começar</a><a href="#seguranca">Segurança</a><a href="#perguntas">Perguntas</a><a href="#sobre">Sobre</a></nav>
+  <div class="conta"><a class="bt o" href="app.html#entrar">Entrar</a><a class="bt w" href="app.html#criar">Criar conta</a></div>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Toda a empresa de construção num só sítio</h1>
+    <p>Do primeiro orçamento à garantia da obra: o ConstruçãoDR junta orçamentos, obras, diário, equipa, material, compras e contas. Funciona no computador e no telemóvel, também sem rede.</p>
+    <div class="acoes"><a class="bt w" href="app.html#criar">Criar conta grátis</a><a class="bt o" href="app.html?demo=1#painel">Ver a demonstração</a></div>
+  </div>
+  <div class="ecra" aria-hidden="true">
+    <b>Moradia · remodelação</b><div style="font-size:13px;color:#777">Exemplo de uma obra em curso</div>
+    <div class="kp"><div><b>1 000 €</b>orçamento</div><div><b>620 €</b>gasto</div><div><b>380 €</b>disponível</div></div>
+    <div style="font-size:13px;margin-top:12px">Fases da obra</div>
+    <div class="barra"><i style="width:100%"></i></div><div class="barra"><i style="width:64%"></i></div><div class="barra"><i style="width:20%"></i></div>
+  </div>
+</div></div>
+
+<section id="areas"><div class="wrap">
+  <h2>Para todas as áreas da construção</h2>
+  <p class="sub">Escolha as áreas em que a sua empresa trabalha. Cada uma traz materiais, mão de obra e trabalhos de partida. Se a sua não estiver na lista, crie-a num instante.</p>
+  <div class="arg"><div class="card"><h3>Construção e estrutura</h3><ul class="ars"><li><span data-ic="con"></span>Construção de edifícios</li><li><span data-ic="rea"></span>Remodelação e reabilitação</li><li><span data-ic="ped"></span>Pedreiro</li><li><span data-ic="bet"></span>Betão armado e cofragem</li><li><span data-ic="met"></span>Estruturas metálicas</li><li><span data-ic="cob"></span>Telhados e coberturas</li><li><span data-ic="imp"></span>Impermeabilização</li><li><span data-ic="and"></span>Andaimes e equipamento</li></ul></div><div class="card"><h3>Instalações</h3><ul class="ars"><li><span data-ic="ele"></span>Eletricista</li><li><span data-ic="can"></span>Canalizador</li><li><span data-ic="cli"></span>Climatização e ventilação</li><li><span data-ic="gas"></span>Redes de gás</li><li><span data-ic="sol"></span>Energia solar</li><li><span data-ic="tel"></span>Telecomunicações e redes</li><li><span data-ic="seg"></span>Segurança e incêndio</li><li><span data-ic="ele2"></span>Elevadores e automatismos</li><li><span data-ic="iso"></span>Isolamento térmico e acústico</li></ul></div><div class="card"><h3>Acabamentos</h3><ul class="ars"><li><span data-ic="dry"></span>Drywall</li><li><span data-ic="est"></span>Estuques e rebocos</li><li><span data-ic="pin"></span>Pintura</li><li><span data-ic="pav"></span>Pavimentos e revestimentos</li><li><span data-ic="car"></span>Carpintaria e cozinhas</li><li><span data-ic="cai"></span>Caixilharia e vidros</li><li><span data-ic="ser"></span>Serralharia</li><li><span data-ic="lim"></span>Limpeza de fim de obra</li></ul></div><div class="card"><h3>Terrenos, redes e exteriores</h3><ul class="ars"><li><span data-ic="dem"></span>Demolições</li><li><span data-ic="ter"></span>Escavações e movimento de terras</li><li><span data-ic="fur"></span>Perfurações e sondagens</li><li><span data-ic="inf"></span>Redes de águas e esgotos</li><li><span data-ic="via"></span>Estradas e pavimentação</li><li><span data-ic="ext"></span>Arranjos exteriores e calçada</li><li><span data-ic="pis"></span>Piscinas</li></ul></div></div>
+</div></section>
+
+<section class="cinza" id="funcionalidades"><div class="wrap">
+  <h2>O que o ConstruçãoDR faz</h2>
+  <p class="sub">Os menus de que precisa para gerir a empresa, organizados da mesma forma em todo o sistema.</p>
+  <div class="grelha"><div class="card"><div class="ic" data-ic="orcamentos"></div><h3>Orçamentos com a margem à vista</h3><p>Junte trabalhos do catálogo, com material e mão de obra, e veja logo o custo, o preço e a margem.</p><ul><li>PDF com o nome e o logótipo da sua empresa</li><li>Versões, cópias e validade</li><li>O cliente aprova e assina no telemóvel</li></ul></div>
+    <div class="card"><div class="ic" data-ic="obras"></div><h3>Obras e projetos</h3><p>Um projeto pode juntar várias obras: por exemplo, um prédio e cada um dos seus apartamentos.</p><ul><li>Orçamento, gasto, encomendado e disponível</li><li>Fases, plano e datas</li><li>Autos de medição e trabalhos a mais</li></ul></div>
+    <div class="card"><div class="ic" data-ic="diario"></div><h3>Diário e qualidade</h3><p>Registe cada dia com fotografias e assinatura, mesmo sem rede.</p><ul><li>Verificações e ensaios por área</li><li>Pendências marcadas na planta</li><li>Acidentes e proteção individual</li></ul></div>
+    <div class="card"><div class="ic" data-ic="equipa"></div><h3>Equipa e horas</h3><p>Ponto de entrada e saída, mapa mensal, férias e documentos de cada trabalhador.</p><ul><li>Custo das horas em cada obra</li><li>Cada pessoa vê só o que a sua função permite</li></ul></div>
+    <div class="card"><div class="ic" data-ic="stock"></div><h3>Inventário e compras</h3><p>Stock por armazém e carrinha, material em falta, encomendas e comparação de preços entre fornecedores.</p></div>
+    <div class="card"><div class="ic" data-ic="financeiro"></div><h3>Financeiro</h3><p>O que tem a receber e a pagar, tesouraria, resultado por mês, antiguidade das dívidas e conta-corrente de cada cliente.</p><ul><li>Orçamento anual por categoria</li><li>Conferência com o extrato do banco</li><li>A fatura continua a ser emitida no seu programa certificado</li></ul></div>
+    <div class="card"><div class="ic" data-ic="relatorios"></div><h3>Relatórios com a sua imagem</h3><p>Documentos em PDF e Excel, com cabeçalho e rodapé à sua escolha.</p></div>
+    <div class="card"><div class="ic" data-ic="mensagem"></div><h3>Automações</h3><p>Avisos de prazos, mensagens de cobrança prontas a enviar e regras criadas por si. Nada é enviado sem a sua ordem.</p></div>
+    <div class="card"><div class="ic" data-ic="clientes"></div><h3>Menos escrita</h3><p>Escreva o NIF de uma empresa e o nome e a morada são preenchidos com os dados oficiais do serviço europeu VIES.</p></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Veja por dentro</h2>
+  <p class="sub">Imagens da demonstração, com dados fictícios. Pode abri-la e experimentar sem criar conta.</p>
+  <div class="vistas">
+    <figure><img src="imagens/painel.png" width="1200" height="760" alt="Painel da empresa com valores, áreas e o que há a tratar" loading="lazy"><figcaption>Painel da empresa</figcaption></figure>
+    <figure><img src="imagens/orcamento.png" width="1200" height="760" alt="Orçamento com capítulos, linhas, custo e margem" loading="lazy"><figcaption>Orçamento com a margem à vista</figcaption></figure>
+    <figure><img src="imagens/obra.png" width="1200" height="760" alt="Custos de uma obra: orçamento, gasto e disponível" loading="lazy"><figcaption>Orçamento, gasto e disponível de uma obra</figcaption></figure>
+    <figure><img src="imagens/financeiro.png" width="1200" height="760" alt="Resumo financeiro com vendas, custos e resultado por mês" loading="lazy"><figcaption>Resumo financeiro</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="cinza" id="como"><div class="wrap">
+  <h2>Como começar</h2>
+  <p class="sub">Em poucos minutos fica com a empresa pronta.</p>
+  <div class="passos"><div class="card"><h3>Crie a sua conta</h3><p>Indique o nome, o email e a palavra-passe. Não precisa de convite.</p></div><div class="card"><h3>Crie a empresa</h3><p>Escolha as áreas de atividade, ou crie uma nova: cada uma da lista traz o seu catálogo de partida. Pode ter várias empresas na mesma conta.</p></div><div class="card"><h3>Junte os seus custos</h3><p>Escreva quanto paga pelo material e pela mão de obra. Os preços e a margem ficam calculados.</p></div><div class="card"><h3>Convide a equipa</h3><p>Escolha a função de cada pessoa. Um operário regista horas e fotografias sem ver preços.</p></div></div>
+  <p style="margin-top:22px"><a class="bt p" href="app.html#criar">Criar conta grátis</a> <a class="bt" href="app.html?demo=1#painel">Experimentar a demonstração</a></p>
+</div></section>
+
+<section id="seguranca"><div class="wrap">
+  <h2>Os seus dados, protegidos</h2>
+  <div class="grelha">
+    <div class="card"><h3>Só vê quem deve</h3><p>É o servidor que decide o que cada função pode ver. Os custos, os preços e os dados pessoais nem chegam ao telemóvel de quem não os pode ver.</p></div>
+    <div class="card"><h3>Cada empresa à parte</h3><p>Os dados de uma empresa nunca se misturam com os de outra. Um convite só serve para um email e com o seu código.</p></div>
+    <div class="card"><h3>Os dados são seus</h3><p>Descarregue uma cópia de segurança quando quiser e apague a empresa por inteiro em «A minha conta».</p></div>
+  </div>
+</div></section>
+
+<section class="cinza" id="perguntas"><div class="wrap">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Preciso de um convite para criar conta?</summary><p>Não. O código de convite só serve para entrar na empresa de outra pessoa.</p></details>
+  <details><summary>Emite faturas?</summary><p>Não. Em Portugal, as faturas saem de um programa certificado pela Autoridade Tributária. O ConstruçãoDR trata de tudo o resto e guarda o número e o estado de cada fatura.</p></details>
+  <details><summary>Funciona sem Internet?</summary><p>Sim. Depois de entrar uma vez com rede, pode registar horas, diário e fotografias sem ligação. Segue tudo quando a rede voltar.</p></details>
+  <details><summary>Preciso de instalar alguma coisa?</summary><p>Não. Abre no navegador do computador e do telemóvel. Se quiser, junte-o ao ecrã inicial para o usar como uma aplicação.</p></details>
+  <details><summary>Posso trazer os dados que já tenho?</summary><p>Sim. Em Definições, Importar dados, aceita ficheiros CSV com clientes, fornecedores, artigos e outros registos.</p></details>
+  <details><summary>E se me esquecer da palavra-passe?</summary><p>Crie um código de recuperação em «A minha conta» e guarde-o. Quem entrou por convite também pode pedir uma palavra-passe nova ao dono da empresa.</p></details>
+</div></section>
+
+<section id="sobre"><div class="wrap">
+  <h2>Sobre o ConstruçãoDR</h2>
+  <p class="sub">Sistema de gestão para empresas de construção em Portugal, feito por Diogo Rodrigues, autor do AgroDR. O código é aberto e pode ser instalado num servidor seu.</p>
+  <div class="grelha">
+    <div class="card"><h3>Código aberto</h3><p>Licença MIT. Veja o código e as instruções no <a href="https://github.com/DCR2004/construcaodr" rel="noopener">GitHub</a>.</p></div>
+    <div class="card"><h3>Dados oficiais</h3><p>Os dados das empresas vêm do <a href="https://ec.europa.eu/taxation_customs/vies/" rel="noopener">VIES, da Comissão Europeia</a>, e a previsão do tempo do <a href="https://www.ipma.pt" rel="noopener">IPMA</a>.</p></div>
+    <div class="card"><h3>Áreas de atividade</h3><p>A lista segue a secção F, Construção, da CAE Rev.4, aprovada pelo <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Decreto_Lei_9_2025.pdf" rel="noopener">Decreto-Lei n.º 9/2025</a>.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">ConstruçãoDR · gestão de empresas de construção · <a href="app.html#entrar">Entrar</a> · <a href="app.html#criar">Criar conta</a><br>Desenvolvedor: <b>Diogo Rodrigues</b></div></footer>
 <script src="config.js"></script>
-<script src="nuvem.js"></script>
-<script src="conta.js"></script>
-<script src="calc.js"></script>
-<script src="contas.js"></script>
-<script src="catalogo.js"></script>
-<script src="modelos.js"></script>
 <script src="icones.js"></script>
-<script src="dados.js"></script>
-<script src="pdf.js"></script>
-<script src="vendor/xlsx-lite.js"></script>
-<script src="app.js"></script>
-<script src="registos.js"></script>
-<script src="modulos.js"></script>
-<script src="gestao.js"></script>
-<script src="obra.js"></script>
-<script src="auto.js"></script>
-<script src="mais.js"></script>
-<script src="automacoes.js"></script>
-<script src="arranque.js"></script>
+<script src="apresentacao.js"></script>
 </body>
 </html>

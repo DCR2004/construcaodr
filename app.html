@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>ConstruçãoDR</title>
+<meta name="claude:search" content="ConstruçãoDR: sistema de gestão para empresas de construção civil. Clientes, catálogos de eletricista, canalizador, drywall e pedreiro, orçamentos com margem à vista, versões, PDF, projetos com várias obras, diário, plano, equipa e horas, inventário, compras, autos de medição, despesas e controlo do orçamento de cada obra. Automações, mensagens prontas, licenças e satisfação dos clientes. Aplicação de gestão com barra superior verde, menu lateral por secções e quadros brancos sobre cinzento.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<!--site<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-32.png"><link rel="apple-touch-icon" href="icones/icone-180.png"><meta name="theme-color" content="#37a864">site-->
+</head>
+<body>
+<div class="topbar" role="banner">
+  <button type="button" class="hamb" data-a="menu" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu"></button>
+  <a class="brand" href="#painel"><span id="logo"></span><span>Construção<b>DR</b></span></a>
+  <nav class="apps" id="apps" aria-label="Atalhos"></nav>
+  <div class="tb-r"><span id="guardado" role="status"></span><claude-share></claude-share><a class="bell" id="bell" href="#painel" title="A tratar" aria-label="A tratar"></a><button type="button" class="avatar" id="avatar" data-a="emp-menu" title="Empresa e conta" aria-label="Empresa e conta" aria-expanded="false">DR</button></div>
+</div>
+<div class="subbar">
+  <div class="secname" id="secname"></div><div class="farm"><button type="button" id="nomeEmp" data-a="emp-menu" aria-label="Empresa: mudar ou ver dados" aria-expanded="false"></button></div><div class="acts" id="acts"></div><div class="drop demp" id="dropemp" hidden></div>
+</div>
+<div class="app">
+  <div class="fundo" data-a="menu"></div>
+  <nav class="side" id="menu" aria-label="Menu principal"></nav>
+  <main id="main" tabindex="-1">
+    <div class="cab-fixo" id="fixo"></div>
+    <div id="banner"></div>
+    <div id="ecra"><p class="vazio" id="abrir">A abrir os dados…</p></div>
+    <p class="pe">ConstruçãoDR · Desenvolvedor: <b>Diogo Rodrigues</b></p>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
+<script src="conta.js"></script>
+<script src="calc.js"></script>
+<script src="contas.js"></script>
+<script src="catalogo.js"></script>
+<script src="modelos.js"></script>
+<script src="icones.js"></script>
+<script src="dados.js"></script>
+<script src="pdf.js"></script>
+<script src="vendor/xlsx-lite.js"></script>
+<script src="app.js"></script>
+<script src="registos.js"></script>
+<script src="modulos.js"></script>
+<script src="gestao.js"></script>
+<script src="obra.js"></script>
+<script src="auto.js"></script>
+<script src="mais.js"></script>
+<script src="automacoes.js"></script>
+<script src="financas.js"></script>
+<script src="marca.js"></script>
+<script src="arranque.js"></script>
+</body>
+</html>
