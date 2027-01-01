@@ -51,11 +51,14 @@
   const reg = (c, id, v, ts, p) => ({ k: pre() + '|' + chave(c, id), e: pre(), c, id, v, ts, p: p ? 1 : 0 });
   const diz = (e, t = '') => { S.estado = e; S.erro = t; S.ouvir(); }, estado = () => { conta(); if (N.saiu) return diz('erro', 'A sessão terminou.'); diz(!N.rede || !navigator.onLine ? 'semrede' : pend.size ? 'gravar' : 'ok'); };
   N.aEscrever = () => aEscrever > 0;
-  const PODE = { encarregado: 'obras horas ausencias tarefas diario verificacoes modelos defeitos pedidos incidentes epi plantas extras compras locais movs artinfo equip usos licencas conversas formacoes', obra: 'horas ausencias tarefas diario verificacoes defeitos pedidos incidentes movs usos conversas' };
-  N.pode = (c) => !PODE[N.papel] || PODE[N.papel].split(' ').includes(c); N.veTudo = () => ['dono', 'escritorio'].includes(N.papel);
+  const PODE = { encarregado: 'obras horas ausencias tarefas diario verificacoes modelos defeitos pedidos incidentes epi plantas extras compras locais movs artinfo equip usos licencas conversas formacoes escala turmas atas externos', obra: 'horas ausencias tarefas diario verificacoes defeitos pedidos incidentes movs usos conversas' };
+  // Com cargo, vale a lista que o servidor cumpre; sem cargo, a da função.
+  N.ac = null; N.pode = (c) => (c === 'cargos' ? N.papel === 'dono' : N.ac ? N.ac.s.gere.includes(c) || N.ac.s.regista.includes(c) : !PODE[N.papel] || PODE[N.papel].split(' ').includes(c)); N.partilha = () => N.veTudo() || !!(N.ac && N.ac.s.partilha); N.zona = (z) => (N.veTudo() || (N.ac && (z === 'pessoal' ? N.ac.s.pess : z === 'escritorio' && N.ac.s.escr)) ? z : 'obra');
+  const marca = () => N.papel + '|' + (N.emp.trab || '') + '|' + (N.emp.marca || ''), poeAcesso = (x) => { N.papel = x.papel; N.ac = x.perms && x.perms.s && !['dono', 'escritorio'].includes(x.papel) ? x.perms : null; };
+  N.veTudo = () => ['dono', 'escritorio'].includes(N.papel);
   let tS; const breve = (ms = 500) => { clearTimeout(tS); tS = setTimeout(() => N.sincronizar(), ms); };
   N.gravar = (c, id, v, ant) => {
-    if (!N.pode(c)) { if (ant) S.d[c][id] = ant; else delete S.d[c][id]; setTimeout(() => APP.avisar('A sua função não permite alterar isto. Peça ao dono da empresa.'), 0); return; }
+    if (!N.pode(c)) { if (ant) S.d[c][id] = ant; else delete S.d[c][id]; setTimeout(() => APP.avisar('O seu cargo não permite alterar isto. Peça ao dono da empresa.'), 0); return; }
     const ts = Math.max(Date.now(), (T.get(chave(c, id)) || 0) + 1); T.set(chave(c, id), ts); pend.set(chave(c, id), { c, id, v, ts }); gravaBd([reg(c, id, v, ts, 1)]); if (canal) canal.postMessage([{ c, id, v, ts }]); estado(); breve();
   };
 
@@ -82,8 +85,13 @@
     if (recusas.length) { await gravaBd(recusas.map((r) => { delete S.d[r.colecao][r.id]; T.delete(chave(r.colecao, r.id)); return reg(r.colecao, r.id, null, 0, 0); })); APP.avisar((recusas.length === 1 ? 'Uma alteração não foi aceite: ' : recusas.length + ' alterações não foram aceites: ') + recusas[0].motivo + '.'); }
     return recusas.length > 0;
   };
+  // A função, o cargo ou as obras desta pessoa mudaram: volta a ler tudo, para aparecer o que passou a ver e sair o que deixou de ver.
+  let refaz = false; const verAcesso = async () => {
+    let x; try { x = await N.rpc('estado_acesso', { emp: N.emp.id }); } catch (e) { if (e.status === 404) return false; throw e; } if (!x || x.marca === N.emp.marca) return refaz;
+    const f = (y) => JSON.stringify(canon([y.papel, y.trab || '', y.perms || null])), outro = f(x) !== f(N.emp); Object.assign(N.emp, { papel: x.papel, trab: x.trab, cargo: x.cargo, perms: x.perms || null, marca: x.marca }); por('empresas:' + sess.id, N.empresas); poeAcesso(N.emp); refaz = true; if (outro) N.outroAcesso = true; return true;
+  };
   N.sincronizar = (tudo) => acorrer || (acorrer = (async () => {
-    try { estado(); await enviarFich(); const r = await enviarPend(), dif = await puxar(tudo || r); falhas = 0; if (N.veTudo() && N.respostas) await N.respostas(); if (dif || r) S.mudou(); estado(); return true; }
+    try { estado(); await enviarFich(); const r = await enviarPend(), ma = await verAcesso(), dif = await puxar(tudo || r || ma); falhas = 0; if (ma) { refaz = false; por('papel:' + pre(), marca()); } if (N.outroAcesso && !pend.size) { N.outroAcesso = false; APP.avisar('O seu acesso mudou. A página vai abrir de novo.'); setTimeout(() => location.reload(), 2500); } if (N.veTudo() && N.respostas) await N.respostas(); if (dif || r) S.mudou(); estado(); return true; }
     catch (e) { if (e.status === 401 && !sess) { N.saiu = true; estado(); return false; } if (e.cod === '42501' || e.status === 403) { diz('erro', 'Já não tem acesso a esta empresa. '); return false; } falhas++; if (e.semRede) estado(); else diz('erro', 'O servidor não respondeu. O que registou está guardado neste dispositivo. '); breve(Math.min(120000, 4000 * 2 ** falhas)); return false; }
     finally { acorrer = null; if (pend.size && !falhas && !N.saiu) breve(); }
   })());
@@ -94,7 +102,7 @@
   N.url = async (id) => { if (urls.has(id)) return urls.get(id); const p = (async () => { let f = await tx('fich', 'readonly', (s) => s.get(kf(id))).catch(() => null); if (!f) { const b = await (await com('/storage/v1/object/authenticated/anexos/' + cam(id))).blob(); f = { k: kf(id), b, t: Date.now() }; if (b.size < 3e6) tx('fich', 'readwrite', (s) => s.put(f)).catch(() => {}); } return URL.createObjectURL(f.b); })(); urls.set(id, p); p.catch(() => urls.delete(id)); return p; };
   N.ficheiros = {
     upload: async (b, o) => { const id = (o.zona || (N.veTudo() ? 'escritorio' : 'obra')) + '/' + [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join(''); if (b.size > 20971520) throw { code: 'too_large' }; const bl = b.type === o.type ? b : new Blob([b], { type: o.type }); await tx('fich', 'readwrite', (s) => s.put({ k: kf(id), b: bl, t: Date.now() })); por('fila:' + pre(), [...(ler('fila:' + pre()) || []), id]); breve(100); return { id }; },
-    list: async () => { const as = []; for (const z of ['obra', 'escritorio']) for (let o = 0; ; o += 1000) { const l = await json(await com('/storage/v1/object/list/anexos', { method: 'POST', headers: J, body: JSON.stringify({ prefix: N.emp.id + '/' + z, limit: 1000, offset: o }) })); l.filter((x) => x.id).forEach((x) => as.push({ id: z + '/' + x.name, createdAt: x.created_at, n: (x.metadata || {}).size || 0 })); if (l.length < 1000) break; } return { assets: as, usage: { files: as.length, bytes: as.reduce((t, x) => t + x.n, 0), maxBytes: 1073741824 } }; },
+    list: async () => { const as = []; for (const z of ['obra', 'escritorio', 'pessoal']) for (let o = 0; ; o += 1000) { const l = await json(await com('/storage/v1/object/list/anexos', { method: 'POST', headers: J, body: JSON.stringify({ prefix: N.emp.id + '/' + z, limit: 1000, offset: o }) })); l.filter((x) => x.id).forEach((x) => as.push({ id: z + '/' + x.name, createdAt: x.created_at, n: (x.metadata || {}).size || 0 })); if (l.length < 1000) break; } return { assets: as, usage: { files: as.length, bytes: as.reduce((t, x) => t + x.n, 0), maxBytes: 1073741824 } }; },
     delete: async (id) => { await com('/storage/v1/object/anexos', { method: 'DELETE', headers: J, body: JSON.stringify({ prefixes: [cam(id)] }) }); await tx('fich', 'readwrite', (s) => s.delete(kf(id))); },
   };
   // As imagens guardadas pedem conta: são lidas com a sessão e só depois mostradas.
@@ -109,14 +117,15 @@
       try { N.empresas = await N.rpc('minhas_empresas'); por('empresas:' + sess.id, N.empresas); } catch (e) { if (!sess) { await CONTA.entrar(e.message); continue; } N.empresas = ler('empresas:' + sess.id) || []; if (!e.semRede && !N.empresas.length) throw e; if (!N.empresas.length) { await CONTA.semRede(); continue; } }
       const q = ler('empresa:' + sess.id); N.emp = N.empresas.find((x) => x.id === q) || (N.empresas.length === 1 ? N.empresas[0] : null); if (!N.emp) { const id = await CONTA.escolher(N.empresas); if (!id) { await CONTA.entrar(); continue; } por('empresa:' + sess.id, id); continue; } break;
     }
-    N.papel = N.emp.papel; if (av) setTimeout(() => APP.avisar(av), 600);
-    const regs = await tx('regs', 'readonly', (s) => s.index('e').getAll(pre())).catch(() => []), mudouP = ler('papel:' + pre()) !== N.papel + '|' + (N.emp.trab || '');
+    poeAcesso(N.emp); if (av) setTimeout(() => APP.avisar(av), 600);
+    const regs = await tx('regs', 'readonly', (s) => s.index('e').getAll(pre())).catch(() => []), mudouP = ler('papel:' + pre()) !== marca();
+    if (mudouP) { const v = regs.filter((r) => !r.p); if (v.length) await tx('regs', 'readwrite', (s) => { v.forEach((r) => s.delete(r.k)); }).catch(() => {}); }
     regs.forEach((r) => { if (!S.d[r.c] || (mudouP && !r.p)) return; if (r.v) S.d[r.c][r.id] = r.v; T.set(chave(r.c, r.id), r.ts); if (r.p) pend.set(chave(r.c, r.id), { c: r.c, id: r.id, v: r.v, ts: r.ts }); });
     if (window.BroadcastChannel) { canal = new BroadcastChannel('cdr:' + pre()); canal.onmessage = (ev) => { let d = false; ev.data.forEach((x) => { const k = chave(x.c, x.id); if ((T.get(k) || 0) >= x.ts) return; T.set(k, x.ts); pend.set(k, x); if (x.v) S.d[x.c][x.id] = x.v; else delete S.d[x.c][x.id]; d = true; }); if (d) S.mudou(); breve(1500); }; }
-    const novo = mudouP || !ler('cursor:' + pre()); if (novo) { const ok = await N.sincronizar(true); if (ok) por('papel:' + pre(), N.papel + '|' + (N.emp.trab || '')); else if (!regs.length) throw new Error('primeira'); } else breve(50);
+    const novo = mudouP || !ler('cursor:' + pre()); if (novo) { const ok = await N.sincronizar(true); if (ok) por('papel:' + pre(), marca()); else if (!regs.length) throw new Error('primeira'); } else breve(50);
     addEventListener('online', () => { falhas = 0; breve(50); }); addEventListener('offline', () => { N.rede = false; estado(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) breve(50); }); setInterval(() => { if (!document.hidden && navigator.onLine) N.sincronizar(); }, 45000);
   };
-  N.eu = () => ({ ...(ler('eu:' + pre()) || (sess.meta || {}).cdr || {}), papel: { dono: 'gestao' }[N.papel] || N.papel, ...(N.emp.trab ? { trab: N.emp.trab } : {}) });
+  N.eu = () => { const o = ler('eu:' + pre()) || (sess.meta || {}).cdr || {}; return { ...o, ...(!(o.ramos || []).length && !o.todas && N.ac ? { ramos: N.ac.ramos || [] } : {}), papel: { dono: 'gestao' }[N.papel] || N.papel, ...(N.emp.trab ? { trab: N.emp.trab } : {}) }; };
   N.guardarEu = async (v) => { por('eu:' + pre(), v); try { await N.mudarConta({ data: { cdr: v } }); return true; } catch (e) { return false; } };
   N.mudarEmpresa = (id) => { por('empresa:' + sess.id, id); location.hash = 'painel'; location.reload(); };
   N.sessoes = async () => { await com('/auth/v1/logout', { method: 'POST', headers: J, body: '{}' }); };

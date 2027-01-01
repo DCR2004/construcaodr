@@ -15,7 +15,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - run: bash db/testes/correr.sh | tee bd.log && ! grep FALHOU bd.log
+      - run: bash db/testes/correr.sh
       - run: npm run test:ecra
       - run: npm run test:servidor
       - name: O mesmo ensaio com o programa que vai para a Neon

@@ -8,6 +8,7 @@ Gestão para empresas de construção civil, com o design do AgroDR. Página em 
 - `conjuntos.js` conjuntos de materiais por área e modelos para áreas novas · `conjuntos-ecra.js` criar e editar conjuntos · `orcamentos-mais.js` medições, modelos de orçamento, capítulos opcionais · `fichas.js` ficha de cliente e de fornecedor, reembolsos
 - `app.js` estrutura, orçamentos, clientes, catálogo · `registos.js` listas e formulários · `modulos.js` definição dos registos
 - `gestao.js` agenda, ponto, horas, stock, compras, tesouraria, relatórios, importação, «O meu trabalho» · `obra.js` projetos, obra, plano, autos, verificações, plantas
+- `permissoes.js` cargos prontos e o que cada um pode ver, registar e gerir; «compilar» dá a lista que o servidor cumpre (`acesso_de`, `visivel` e `empurrar` em `db/schema.sql`) · `cargos.js` ecrãs dos cargos e «Ver como» · `equipa.js` ficha do trabalhador, equipas, escala, aprovação, férias, salários, rendimento · `obra-mais.js` situação da obra, equipa da obra, obrigações, plano inicial, atas, pessoas de outras empresas
 - `auto.js` motor das automações, igual no navegador e no servidor · `automacoes.js` ecrãs das automações e mensagens · `mais.js` licenças, escolhas, conversas, formação, satisfação, tempo (IPMA), ligações privadas
 - `nuvem.js` contas, sincronização e registo sem rede · `conta.js` entrada e acessos · `portal.*` página de clientes e fornecedores · `sw.js` abrir sem rede · `construir.mjs` prepara `site/`
 - Margem sobre o preço de venda: preço = custo / (1 − margem).

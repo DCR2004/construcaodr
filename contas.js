@@ -51,6 +51,47 @@
     return { dias, semanas: Object.entries(sem).map(([s, h]) => ({ s, h: Math.round(h * 100) / 100 })), total: Math.round(soma(dias, (x) => x.total) * 100) / 100, sup: soma(dias, (x) => x.sup) };
   };
 
+  // ---------- regras do tempo de trabalho ----------
+  // Limites do Código do Trabalho (artigos 203.º, 213.º, 214.º, 228.º e 232.º). O contrato coletivo pode ter outros: por isso são avisos e não travam nada.
+  C.avisosHoras = (horas, trab, de, ate, { hDia = 8, hSem = 40, supAno = 175 } = {}) => {
+    const hs = horas.filter((h) => h.trab === trab && h.h && !h.aberto), dia = {}, out = [], av = (d, k, t, g = 'w') => { if (d >= de && d <= ate) out.push({ trab, d, k, t, g }); }, hm = C.hm, fimM = (h) => { const a = min(h.inicio), b = min(h.fim); return b <= a ? b + 1440 : b; };
+    hs.forEach((h) => (dia[h.data] = dia[h.data] || []).push(h)); const ds = Object.keys(dia).sort(), sem = {}; let ant = null, seguidos = 0, uDia = '';
+    ds.forEach((d) => {
+      const xs = dia[d].filter((h) => min(h.inicio) != null && min(h.fim) != null).sort((a, b) => a.inicio.localeCompare(b.inicio)), n = soma(dia[d].filter((h) => h.tipo !== 'Suplementar'), (h) => h.h), s = soma(dia[d].filter((h) => h.tipo === 'Suplementar'), (h) => h.h); let c = 0, u = null;
+      let pior = 0; xs.forEach((h) => { const t = fimM(h) - min(h.inicio); if (h.pausa) { if (t - h.pausa > 600) pior = Math.max(pior, t - h.pausa); c = 0; } else { c = u != null && min(h.inicio) - u < 15 ? c + t : t; pior = Math.max(pior, c > 300 ? c : 0); } u = fimM(h); });
+      if (pior) av(d, 'pausa', hm(pior / 60) + ' h sem descanso registado (máximo 5 h seguidas)'); if (n > hDia + 0.01) av(d, 'dia', hm(n) + ' h normais, acima das ' + hm(hDia) + ' h do horário'); if (C.util(d) && s > 2.01) av(d, 'sup', hm(s) + ' h suplementares no mesmo dia (máximo 2 h)');
+      if (xs.length) { const i = min(xs[0].inicio); if (ant && C.maisDias(ant.d, 1) === d) { const r = i + 1440 - ant.f; if (r < 660) av(d, 'descanso', 'Só ' + hm(r / 60) + ' h entre dois dias de trabalho (mínimo 11 h)'); } ant = { d, f: fimM(xs[xs.length - 1]) }; } else ant = null;
+      const sg = C.segunda(d); sem[sg] = (sem[sg] || 0) + n; seguidos = uDia && C.maisDias(uDia, 1) === d ? seguidos + 1 : 1; uDia = d; if (seguidos === 7) av(d, 'semana', 'Sete dias seguidos sem descanso semanal');
+    });
+    Object.entries(sem).forEach(([s, t]) => { if (t > hSem + 0.01) { const d = C.maisDias(s, 6); av(d > ate && s <= ate ? ate : d, 'sem', hm(t) + ' h normais na semana de ' + C.data(s) + ' (máximo ' + hm(hSem) + ' h)'); } });
+    const a = ate.slice(0, 4), t = soma(hs.filter((h) => h.tipo === 'Suplementar' && h.data.slice(0, 4) === a && h.data <= ate), (h) => h.h); if (t > supAno) av(ate, 'ano', hm(t) + ' h suplementares este ano (limite ' + supAno + ' h)', 'e'); else if (t >= supAno * 0.8) av(ate, 'ano', hm(t) + ' h suplementares este ano, perto do limite de ' + supAno + ' h');
+    return out.sort((x, y) => x.d.localeCompare(y.d));
+  };
+  // Acréscimos do trabalho suplementar (artigo 268.º): até 100 h por ano, 25% na primeira hora, 37,5% nas seguintes e 50% em descanso ou feriado; acima de 100 h, 50%, 75% e 100%.
+  C.suplementar = (horas) => { const out = []; let ac = 0, d = '', nd = 0; horas.filter((h) => h.tipo === 'Suplementar' && h.h).sort((a, b) => (a.data + (a.inicio || '')).localeCompare(b.data + (b.inicio || ''))).forEach((h) => { if (h.data !== d) { if (h.data.slice(0, 4) !== d.slice(0, 4)) ac = 0; d = h.data; nd = 0; } let r = h.h; const ut = C.util(h.data); while (r > 1e-9) { const q = Math.min(r, ac < 100 ? 100 - ac : Infinity, ut && nd < 1 ? 1 - nd : Infinity), m = ac >= 100 - 1e-9; out.push({ data: h.data, h: q, pct: ut ? (nd < 1 - 1e-9 ? (m ? 50 : 25) : m ? 75 : 37.5) : m ? 100 : 50, desc: !ut }); r -= q; ac += q; nd += q; } }); return out; };
+  C.valorHora = (salario, hSem) => (salario > 0 ? r2(salario * 12 / (52 * (hSem || 40))) : null); // artigo 271.º
+  // Quanto custa à empresa cada hora trabalhada: o custo do ano a dividir pelas horas em que a pessoa está mesmo a trabalhar.
+  C.custoHora = ({ salario, meses = 14, sub = 0, tsu = 23.75, seguro = 0, outros = 0, hDia = 8, ferias = 22, formacao = 40, faltas = 0, ano = 2026 }) => {
+    let ut = 0; for (let d = ano + '-01-01'; d.slice(0, 4) === String(ano); d = C.maisDias(d, 1)) if (C.util(d)) ut++; const dias = Math.max(0, ut - ferias - faltas), base = r2(salario * meses), enc = r2(base * tsu / 100), seg = r2(base * seguro / 100), al = r2(sub * dias), anual = r2(base + enc + seg + al + outros), horas = Math.max(0, dias * hDia - formacao); return { base, enc, seg, al, outros, anual, dias, horas, hora: horas ? r2(anual / horas) : null };
+  };
+  // Direito a férias: 22 dias; no ano de admissão, dois por cada mês completo, até 20 (artigos 238.º e 239.º).
+  C.feriasDe = (t, ano) => { const f = t.ferias == null ? 22 : t.ferias; if (!t.admissao || t.admissao.slice(0, 4) > String(ano)) return t.admissao ? 0 : f; if (t.admissao.slice(0, 4) !== String(ano)) return f; let n = 0; while (n < 12 && C.maisDias(C.maisMeses(t.admissao, n + 1), -1) <= ano + '-12-31') n++; return Math.min(20, f, n * 2); };
+  C.idade = (nasc, h) => (nasc ? +h.slice(0, 4) - +nasc.slice(0, 4) - (h.slice(5) < nasc.slice(5) ? 1 : 0) : null);
+  // Exame de saúde: todos os anos para menores e maiores de 50; de dois em dois anos para os outros (Lei 102/2009, artigo 108.º).
+  C.proxExame = (t, h) => { if (!t.exame) return ''; const i = C.idade(t.nasc, h); return C.maisMeses(t.exame, i != null && (i < 18 || i > 50) ? 12 : 24); };
+  C.formacaoAno = (fs, trab, ano) => Math.round(soma(fs.filter((f) => (f.pres || []).includes(trab) && String(f.data).slice(0, 4) === String(ano)), (f) => f.min || 0) / 6) / 10;
+  // Resumo do mês de uma pessoa, para quem processa os salários.
+  C.folhaMes = (horas, ausencias, t, mes) => {
+    const meu = horas.filter((h) => h.trab === t.id && h.h), hs = meu.filter((h) => h.data.slice(0, 7) === mes), ini = mes + '-01', fimM = C.maisDias(C.maisMeses(ini, 1), -1), sup = C.suplementar(meu.filter((h) => h.data.slice(0, 4) === mes.slice(0, 4))).filter((x) => x.data.slice(0, 7) === mes), pct = {}, aus = {}; sup.forEach((x) => { pct[x.pct] = Math.round(((pct[x.pct] || 0) + x.h) * 100) / 100; });
+    ausencias.filter((a) => a.trab === t.id && a.estado === 'Aprovada' && a.inicio <= fimM && a.fim >= ini).forEach((a) => { let n = 0; for (let d = a.inicio < ini ? ini : a.inicio; d <= a.fim && d <= fimM; d = C.maisDias(d, 1)) if (C.util(d)) n++; aus[a.tipo] = (aus[a.tipo] || 0) + n; });
+    const vh = C.valorHora(t.salario, (t.hDia || 8) * 5), val = vh == null ? null : r2(soma(sup, (x) => x.h * vh * (1 + x.pct / 100))); return { dias: new Set(hs.map((h) => h.data)).size, normais: Math.round(soma(hs.filter((h) => h.tipo !== 'Suplementar'), (h) => h.h) * 100) / 100, sup: Math.round(soma(sup, (x) => x.h) * 100) / 100, pct, aus, val, porAprovar: hs.filter((h) => !h.ok).length };
+  };
+
+  // ---------- pessoas em obra ----------
+  // Comunicação prévia à ACT (DL 273/2003, artigo 15.º): mais de 30 dias com mais de 20 pessoas ao mesmo tempo, ou mais de 500 dias de trabalho somados.
+  C.comunicaPrevia = (b) => { const h = soma(b.fases || [], (f) => f.horas || 0), dh = Math.round(h / 8), d = b.inicio && b.fim ? C.dias(b.inicio, b.fim) + 1 : null, ut = d ? Math.max(1, Math.round(d * 5 / 7)) : null, p = ut ? dh / ut : null; return { diasHomem: dh, dias: d, pessoas: p && Math.ceil(p), precisa: dh > 500 || (d > 30 && p > 20) }; };
+  C.desvioPlano = (b) => { const o = (b.base || {}).fases || {}, ls = (b.fases || []).map((f, i) => { const k = C.fk(f, i), x = o[k] || {}; return { k, nome: f.nome, a: x.inicio || '', z: x.fim || '', ini: f.inicio || '', fim: f.fim || '', d: x.fim && f.fim ? C.dias(x.fim, f.fim) : null }; }); return { ls, fim: b.base && b.base.fim && b.fim ? C.dias(b.base.fim, b.fim) : null, max: ls.reduce((m, l) => (l.d != null && l.d > m ? l.d : m), 0) }; };
+
   // ---------- stock ----------
   // Tipos: entrada (→ local), saida (local → obra), devolucao (obra → local), transf (local → local), acerto (± no local), direta (fornecedor → obra).
   C.stock = (movs) => {
