@@ -1,8 +1,6 @@
 // ConstruçãoDR — ecrãs das automações: ligar e desligar regras, criar regras da empresa, mensagens por enviar, histórico e notificações.
 {
-  const P = APP, { $, $$, e, cab, box, tab, qt, ops, bt, avisar, abrir, fechar, erro, confirmar, cp, fim, V, A, emp, hoje, dlg, tag, tem, MENU } = P, C = CALC, d_ = (c, id) => (S.d[c] || {})[id];
-  const def = MENU.find((x) => x[0] === 'empresa')[3]; def.splice(3, 0, ['automacoes', 'Automações'], ['feitas', 'O que foi feito sozinho']);
-  MENU.splice(MENU.findIndex((x) => x[0] === 'clientes') + 1, 0, ['mensagens', 'Mensagens', 'mensagem', [['mensagens', 'Por enviar'], ['mensagens~todas', 'Todas']]]);
+  const P = APP, { $, $$, e, cab, box, tab, qt, ops, bt, avisar, abrir, fechar, erro, confirmar, cp, fim, V, A, emp, hoje, dlg, tag, tem } = P, C = CALC, d_ = (c, id) => (S.d[c] || {})[id];
   const gere = () => !P.semContas(), hm = () => new Date().toTimeString().slice(0, 5), X = () => AUTO.contexto(S.d, { h: hoje(), hm: hm(), tempo: P.tempoDe });
   const conf = (id) => S.lista('regras').find((r) => r.regra === id) || {}, ligada = (r) => { const c = conf(r.id); return r.fixa || (c.ativa == null ? !!r.on : c.ativa); };
   const nomeRegra = (id) => (AUTO.REGRAS.find((r) => r.id === id) || d_('regras', id) || {}).n || (d_('regras', id) || {}).nome || '';

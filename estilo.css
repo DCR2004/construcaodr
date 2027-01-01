@@ -151,3 +151,15 @@ button.avatar{border:0;padding:0;min-height:0;overflow:hidden}button.avatar:hove
 /* entrar, criar conta e escolher a empresa */
 .entra{max-width:480px;margin:24px auto 0}.entra h1{margin:0 0 6px}.entra>h2{margin:26px 0 10px}.entra>.mut{margin:0 0 16px}.entra .card{padding:20px;margin:0 0 14px}.entra .card .mut{margin-bottom:14px}.entra form>button.p{width:100%;margin-top:16px;min-height:44px}.entra .card .bts{margin-top:16px}.entra>.bts{justify-content:space-between;gap:4px 12px}
 @media(min-width:901px){.bb tbody td:first-child,.card tbody td:first-child{min-width:130px}}
+
+/* Páginas com separadores e conjuntos */
+.campos>.c8{grid-column:span 8}.pags{margin-top:0}
+.cjar{margin:22px 0 2px;font-size:15px;color:var(--g2)}.cjar:first-child{margin-top:6px}.cj{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.cj>div:first-child{min-width:0}.cj ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13.5px;color:#555}.cj .bts{flex:none}
+.cjl{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 32px;gap:10px;margin-bottom:6px;align-items:center}
+@media(max-width:600px){.campos>.c8{grid-column:span 12}.cj{flex-direction:column;gap:8px}.cj ul{flex-direction:column}.cjl{grid-template-columns:minmax(0,1fr) 84px 32px;padding-bottom:10px;border-bottom:1px solid var(--line)}.cjl input[data-cn]{grid-column:1/-1}}
+.cap.opc{border-left:4px solid #b9d9c6}.cap.opc [data-ct]{color:#777;font-weight:500}.cap .bts .ck{margin-left:auto}
+.ln{grid-template-columns:minmax(0,1fr) 62px 66px 80px 66px 80px 52px 92px 128px}.ln .ac .on{color:var(--g);background:#eaf6ef}.ln.nota{grid-template-columns:minmax(0,1fr) auto}.ln.nota input{font-style:italic;color:#555}
+@container (max-width:840px){.ln{grid-template-columns:repeat(6,minmax(0,1fr))}.ln.nota{grid-template-columns:minmax(0,1fr) auto}.ln.nota label.d,.ln.nota .ac{grid-column:auto}}
+.medl{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,78px) 64px 30px;gap:8px;align-items:center;margin-bottom:6px}.medl output{text-align:right;font-weight:600}
+@media(max-width:600px){.medl{grid-template-columns:repeat(4,minmax(0,1fr)) 54px;padding-bottom:10px;border-bottom:1px solid var(--line)}.medl [data-mt]{grid-column:1/5;grid-row:1}.medl button{grid-column:5;grid-row:1}.medl [data-m],.medl output{grid-row:2}.medl input::placeholder{font-size:12px}}
+.fch{list-style:none;margin:0;padding:0}.fch li{display:flex;gap:16px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.fch li:last-child{border:0}.fch span{color:var(--mut);flex:none}.fch b{font-weight:500;text-align:right;overflow-wrap:anywhere;white-space:pre-line}

@@ -1,7 +1,6 @@
 // ConstruçãoDR — a empresa à vista: trocar de empresa no cabeçalho, logótipo, cabeçalhos e rodapés dos documentos, e dados preenchidos a partir do NIF.
 {
-  const P = APP, { $, $$, e, cab, box, ops, bt, cp, avisar, V, A, emp, hoje, MENU, dlg } = P, C = CALC, N = window.NUVEM, nuvem = () => S.modo === 'nuvem';
-  MENU.find((x) => x[0] === 'empresa')[3].splice(1, 0, ['cabecalhos', 'Cabeçalhos e rodapés']);
+  const P = APP, { $, $$, e, cab, box, ops, bt, cp, avisar, V, A, emp, hoje, dlg } = P, C = CALC, N = window.NUVEM, nuvem = () => S.modo === 'nuvem';
 
   // ---------- trocar de empresa ----------
   const iniciais = (n) => String(n || '').split(/\s+/).filter((x) => /^[\p{L}\d]/u.test(x)).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || 'DR', sinal = (n, lg) => '<span class="sinal' + (lg ? ' lg' : '') + '">' + (lg ? '<img src="' + e(lg.d) + '" alt="">' : e(iniciais(n))) + '</span>';

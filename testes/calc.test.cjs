@@ -19,3 +19,26 @@ test('conjuntos: acessórios, medidas, quantidades e hábitos', () => {
   const cap = { linhas: [{ art: 'b-ele-cd', q: 2 }, { art: 'b-ele-b25', q: 8 }] }, f = C.faltaKit(cap, m, m); A.equal(f.length, 1); A.deepEqual(f[0].faltam.map((x) => x.id), ['b-ele-tcd', 'b-ele-pcd', 'b-ele-l3']); cap.linhas[0].semKit = true; A.equal(C.faltaKit(cap, m, m).length, 0);
   const o = (q) => ({ caps: [{ linhas: [{ art: 'a', q: 2 }, { art: 'z', q }] }] }); A.deepEqual(C.costuma('a', [o(2), o(4)], new Set()), []); A.deepEqual(C.costuma('a', [o(2), o(4), o(4)], new Set()), [{ id: 'z', q: 2, hab: 100 }]); A.deepEqual(C.costuma('a', [o(2), o(4), o(4)], new Set(['z'])), []);
 });
+
+// ---------- versão 4 ----------
+const X4 = (global.CAT = K, require('../conjuntos.js'), K), F4 = (global.CALC = C, require('../contas.js'), C);
+test('conjuntos em todas as áreas, sem erros e com medidas certas', () => {
+  A.deepEqual(X4.errosConjuntos, []); for (const r in X4.ramos) { const n = Object.values(X4.itens).filter((a) => a.ramo === r && (a.kit || []).length).length; A.ok(n >= 8, r + ' ' + n); }
+  for (const a of Object.values(X4.itens)) { A.ok(X4.unidades.includes(a.un), a.id); (a.kit || []).forEach((k) => A.ok(X4.itens[k.id] && k.q > 0 && k.id !== a.id, a.id + ' ' + k.id)); A.ok(!Object.values(X4.itens).some((b) => b.id < a.id && b.ramo === a.ramo && b.nome.toLowerCase() === a.nome.toLowerCase()), 'repetido ' + a.nome); }
+});
+test('área nova: escolhe o modelo pelo nome e as ligações ficam certas', () => {
+  for (const [n, k] of [['Domótica', 'domotica'], ['Jardinagem', 'jardim'], ['Pintura decorativa', 'pin'], ['Energia solar', 'sol'], ['Taxidermia', 'geral']]) A.equal(X4.modeloArea(n).k, k, n);
+  const ids = () => { let i = 0; return () => 'n' + i++; }; for (const m of [...Object.keys(X4.modelosArea).map((k) => ({ tipo: 'modelo', k })), ...Object.keys(X4.ramos).map((k) => ({ tipo: 'area', k }))]) { const r = X4.semear('x-a', 'a', ids(), m), s = new Set(r.artigos.map((a) => a.id)); A.equal(s.size, r.artigos.length); A.ok(r.n >= 3, m.k); r.artigos.forEach((a) => [...(a.kit || []), ...(a.comps || [])].forEach((z) => A.ok(s.has(z.id) && z.q > 0, m.k + a.nome))); }
+});
+test('capítulos opcionais, notas e medições', () => {
+  const L = (preco, x) => ({ q: 1, preco, custo: preco / 2, ...x }), o = { taxa: 23, desconto: 10, titulo: 't', caps: [{ nome: 'A', linhas: [L(100), { nota: true, nome: 'n' }] }, { nome: 'B', opc: true, linhas: [L(50, { iva: 6 })] }] };
+  let t = C.totais(o); A.equal(t.liquido, 90); A.equal(t.opc, 50); A.equal(t.caps.length, 2); A.equal(C.obraDe(o, 'n', 'i', 'h').fases.length, 1); A.deepEqual(C.problemas(o, {}).avisos, []);
+  o.caps[1].aceite = true; t = C.totais(o); A.equal(t.liquido, 135); A.equal(t.opc, 0); A.deepEqual(t.taxas.map((x) => [x.taxa, x.iva]), [[23, 20.7], [6, 2.7]]); A.equal(C.obraDe(o, 'n', 'i', 'h').fases.length, 2);
+  A.equal(C.medicao([{ n: 2, c: 3.5, a: 2.7 }, { n: -1, c: 0.9 }, { t: 'vazia' }]), 18); A.equal(C.medicao([{ n: null, c: 4, l: 2.5 }]), 10);
+  const m = { a: { id: 'a', tipo: 'material', nome: 'a', un: 'un', custo: 8 } }; A.equal(C.hoje([{ linhas: [{ art: 'a', q: 2, custo: 1, margem: 20, preco: 1.25 }] }], m)[0].linhas[0].preco, 10);
+});
+test('notas de crédito: dívida, vendas, IVA, conta-corrente e custos gerais', () => {
+  const c = { id: '1', tipo: 'receber', cliente: 'z', data: '2026-05-10', venc: '2026-06-10', valor: 1000, taxa: 23, iva: 230, total: 1230, pagamentos: [{ valor: 984, data: '2026-06-01' }], creditos: [{ valor: 200, iva: 46, total: 246, data: '2026-07-02', doc: 'NC' }] };
+  A.equal(F4.conta(c, '2026-08-01').falta, 0); const f = F4.financas([c], 2026); A.equal(f.rec, 800); A.equal(f.meses[6].rec, -200); A.equal(F4.iva(F4.docs([c]))[0][4], 184); const k = F4.corrente([c], 'receber', 'z'); A.equal(k.saldo, 0); A.equal(k.fat, 984); A.equal(k.pago, 984);
+  A.equal(F4.gerais([c, { tipo: 'pagar', cat: 'Outros', data: '2026-07-01', valor: 80 }, { tipo: 'pagar', cat: 'Outros', obra: 'b', data: '2026-07-01', valor: 80 }], '2026-08-01'), 10);
+});

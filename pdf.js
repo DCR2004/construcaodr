@@ -43,9 +43,9 @@
     if (o.intro) { const x = bloco(o.intro, W); x.forEach((s) => { cabe(5); tx(s, E, y); y += 4; }); y += 3; }
     const corpo = [], det = o.detalhe !== 'capitulos', varias = t.taxas.length > 1;
     o.caps.forEach((c, i) => {
-      corpo.push([{ content: (i + 1) + '. ' + (c.nome || 'Capítulo'), colSpan: det ? 4 : 1, styles: { fontStyle: 'bold', fillColor: cl } }, { content: C.eur(t.caps[i].venda), styles: { fontStyle: 'bold', halign: 'right', fillColor: cl } }]);
-      if (det) c.linhas.forEach((l) => corpo.push([l.nome + (varias && !o.auto ? ' (IVA ' + C.fmt(l.iva == null ? o.taxa : l.iva, 0, 2) + '%)' : ''), C.fmt(l.q, 0, 3), l.un, C.eur(l.preco), C.eur(C.linha(l).venda)]));
-      else corpo.push([{ content: c.linhas.map((l) => l.nome).join('; '), colSpan: 2, styles: { textColor: 90 } }]);
+      corpo.push([{ content: (i + 1) + '. ' + (c.nome || 'Capítulo') + (C.dentro(c) ? '' : ' (opcional, não incluído no total)'), colSpan: det ? 4 : 1, styles: { fontStyle: 'bold', fillColor: cl } }, { content: C.eur(t.caps[i].venda), styles: { fontStyle: 'bold', halign: 'right', fillColor: cl } }]);
+      if (det) c.linhas.forEach((l) => corpo.push(l.nota ? [{ content: l.nome, colSpan: 5, styles: { textColor: 90 } }] : [l.nome + (varias && !o.auto ? ' (IVA ' + C.fmt(l.iva == null ? o.taxa : l.iva, 0, 2) + '%)' : ''), C.fmt(l.q, 0, 3), l.un, C.eur(l.preco), C.eur(C.linha(l).venda)]));
+      else corpo.push([{ content: c.linhas.filter((l) => l.nome).map((l) => l.nome).join('; '), colSpan: 2, styles: { textColor: 90 } }]);
     });
     d.autoTable({ startY: y, margin: { left: E, right: E, top: 16, bottom: 20 + pe.h }, head: [det ? ['Descrição', 'Qtd.', 'Un.', 'Preço un.', 'Total'] : ['Descrição', 'Total']], body: corpo, theme: 'plain', rowPageBreak: 'avoid', styles: { font: F, fontSize: 8.5, cellPadding: 1.7, textColor: 35, lineColor: 225, lineWidth: { bottom: 0.15 }, overflow: 'linebreak' }, headStyles: { fontStyle: 'bold', textColor: 255, fillColor: cor }, columnStyles: det ? { 1: { halign: 'right', cellWidth: 17 }, 2: { cellWidth: 13 }, 3: { halign: 'right', cellWidth: 27 }, 4: { halign: 'right', cellWidth: 29 } } : { 1: { halign: 'right', cellWidth: 32 } }, didParseCell: (h) => { if (h.section === 'head' && h.column.index !== 0 && h.column.index !== (det ? 2 : -1)) h.cell.styles.halign = 'right'; } });
     y = d.lastAutoTable.finalY + 7;
@@ -53,6 +53,7 @@
     ls.push(['Total sem IVA', C.eur(t.liquido)]); if (!o.auto) t.taxas.forEach((x) => ls.push(['IVA ' + C.fmt(x.taxa, 0, 2) + '%' + (varias ? ' sobre ' + C.eur(x.base) : ''), C.eur(x.iva)]));
     cabe(ls.length * 5 + 14); ls.forEach(([a, b]) => { tx(a, 160, y, { a: 'right' }); tx(b, 194, y, { a: 'right' }); y += 5; });
     d.setDrawColor(...cor); d.line(108, y - 2.5, 194, y - 2.5); y += 3; tx('Total', 160, y, { a: 'right', b: 1, s: 12 }); tx(C.eur(t.total), 194, y, { a: 'right', b: 1, s: 12 }); y += 7;
+    const op = C.opcoes(o); if (op.length) { cabe(6 + op.length * 4.6); tx('Opcionais, se os escolher (sem IVA' + (t.desconto ? ', antes do desconto' : '') + ')', 160, y, { a: 'right', s: 8.5, b: 1 }); y += 4.6; op.forEach((x) => { cabe(5); tx(x.c.nome || 'Capítulo', 160, y, { a: 'right', s: 8.5 }); tx(C.eur(x.venda), 194, y, { a: 'right', s: 8.5 }); y += 4.6; }); y += 3; }
     if (o.auto) { cabe(5); tx('IVA – autoliquidação', 194, y, { a: 'right' }); y += 6; }
     const pc = C.parcelas(o); if (pc.length) { cabe(10 + pc.length * 4.6); tx('Plano de pagamentos', E, y, { b: 1 }); y += 5; pc.forEach((p) => { cabe(5); tx(p.n + (p.d ? ' (' + p.d + (p.d === 1 ? ' dia' : ' dias') + ' depois da aprovação)' : ''), E, y, { s: 8.5 }); tx(C.fmt(p.p, 0, 2) + '%', 160, y, { a: 'right', s: 8.5 }); tx(C.eur(p.total), 194, y, { a: 'right', s: 8.5 }); y += 4.6; }); y += 4; }
     if (o.condicoes) { cabe(14); tx('Condições', E, y, { b: 1 }); y += 5; bloco(o.condicoes, W, 8.5).forEach((s) => { cabe(5); tx(s, E, y, { s: 8.5 }); y += 3.9; }); y += 4; }

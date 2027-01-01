@@ -1,13 +1,12 @@
 // ConstruçãoDR — parte financeira: resumo, contas-correntes, orçamento anual, despesas fixas, conferência com o banco e plano de pagamentos.
 {
-  const P = APP, { $, $$, e, cab, box, tab, qt, ops, bt, avisar, abrir, fechar, erro, cp, fim, J, V, A, ui, emp, hoje, orc, dlg, nm, MENU } = P, C = CALC, d_ = (c, id) => (S.d[c] || {})[id];
+  const P = APP, { $, $$, e, cab, box, tab, qt, ops, bt, avisar, abrir, fechar, erro, cp, fim, J, V, A, ui, emp, hoje, orc, dlg, nm } = P, C = CALC, d_ = (c, id) => (S.d[c] || {})[id];
   const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], contas = () => S.lista('contas'), ST = { ano: 0, tipo: 'receber', quem: '', banco: 'por' };
   const so = (t) => cab(t, '') + '<p class="card">Só a gestão da empresa vê a parte financeira.</p>', cor = (v) => (v < 0 ? '<span class="mal">' + C.eur(v) + '</span>' : C.eur(v));
   const ano = () => { if (ST.ano) return ST.ano; const a = +hoje().slice(0, 4), xs = contas().map((c) => +String(c.data).slice(0, 4)).filter((x) => x <= a); return xs.length ? Math.max(...xs) : a; }, anos = () => { const a = +hoje().slice(0, 4), xs = contas().map((c) => +String(c.data).slice(0, 4)).filter((x) => x > 2000); const de = Math.min(a, ...xs), out = []; for (let i = a + 1; i >= Math.max(de, a - 15); i--) out.push(i); return out; };
   const selAno = () => '<div class="card"><div class="filtros"><label for="fin-ano"><span>Ano</span><select id="fin-ano">' + ops(anos().map((x) => [x, x]), ano()) + '</select></label></div></div>';
 
   // ---------- menu ----------
-  { const m = MENU.find((x) => x[0] === 'receber'); m[3] = [['receber', 'A receber'], ['despesas', 'Despesas e a pagar'], ['financas', 'Resumo financeiro'], ['tesouraria', 'Tesouraria'], ['correntes', 'Contas-correntes'], ['banco', 'Conferir o banco'], ['orcano', 'Orçamento anual'], ['fixas', 'Despesas fixas']]; }
 
   // ---------- resumo ----------
   V.financas = () => {
@@ -31,6 +30,7 @@
       + (x ? P.kpis([[C.eur(x.fat), t === 'receber' ? 'Faturado, com IVA' : 'Comprado, com IVA'], [C.eur(x.pago), t === 'receber' ? 'Recebido' : 'Pago'], [C.eur(x.saldo), t === 'receber' ? 'Em dívida' : 'Por pagar', x.saldo > 0 ? '' : '']]) + box(e(nm(ent(t), ST.quem)), 'Por ordem de data', '<div class="rolar">' + tab(['Data', 'Movimento', '#' + (t === 'receber' ? 'Faturado' : 'Comprado'), '#' + (t === 'receber' ? 'Recebido' : 'Pago'), '#Saldo'], x.ls.map((l) => [C.data(l.d), e(l.t), l.deb ? C.eur(l.deb) : '', l.cre ? C.eur(l.cre) : '', '<b>' + C.eur(l.s) + '</b>'])) + '</div>')
         : box(t === 'receber' ? 'Clientes com valores em dívida' : 'Fornecedores por pagar', 'Valores com IVA, pela data de vencimento', an.ls.length ? '<div class="rolar">' + tab([t === 'receber' ? 'Cliente' : 'Fornecedor', '#Por vencer', '#Vencido até 30 dias', '#31 a 60', '#61 a 90', '#Mais de 90', '#Total'], [...an.ls.map((l) => [l.id ? '<button type="button" class="t" data-a="cc-ver" data-id="' + e(l.id) + '">' + e(nm(ent(t), l.id)) + '</button>' : 'Sem nome', ...[l.b[0], l.b[1], l.b[2], l.b[3], C.r2(l.b[4] + l.b[5])].map((v, i) => (v ? (i ? '<span class="mal">' + C.eur(v) + '</span>' : C.eur(v)) : '')), '<b>' + C.eur(l.total) + '</b>']), ['<b>Total</b>', ...[an.tot[0], an.tot[1], an.tot[2], an.tot[3], C.r2(an.tot[4] + an.tot[5]), an.total].map((v) => '<b>' + C.eur(v) + '</b>')]]) + '</div>' : '<p class="mut">Não há valores em aberto.</p>'));
   };
+  P.verCorrente = (t, id) => { ST.tipo = t; ST.quem = id; location.hash = 'correntes'; };
   A['cc-ver'] = (b) => { ST.quem = b.dataset.id; P.ver(); };
   const ccCols = () => [{ h: 'Data', f: 'data' }, { h: 'Movimento', f: '' }, { h: ST.tipo === 'receber' ? 'Faturado' : 'Comprado', f: 'eur' }, { h: ST.tipo === 'receber' ? 'Recebido' : 'Pago', f: 'eur' }, { h: 'Saldo', f: 'eur' }];
   A['cc-pdf'] = (b) => { const t = ST.tipo, x = C.corrente(contas(), t, ST.quem), o = d_(ent(t), ST.quem) || {}; P.pdf(b, 'conta-corrente.pdf', () => ({ titulo: 'Conta-corrente', info: [nm(ent(t), ST.quem), o.nif && 'NIF ' + o.nif, 'Em ' + C.data(hoje()), 'Saldo: ' + C.eur(x.saldo)], blocos: [{ t: 'tabela', cab: ccCols().map((c) => (c.f === 'eur' ? '#' : '') + c.h), linhas: x.ls.map((l) => [C.data(l.d), l.t, l.deb ? C.eur(l.deb) : '', l.cre ? C.eur(l.cre) : '', C.eur(l.s)]), tam: 8.5 }] })); };
@@ -100,7 +100,7 @@
   // ---------- relatórios ----------
   const H = (...x) => x.map((c) => { const [h, f] = c.split('|'); return { h, f: f || '' }; });
   P.REL.antig = ['Antiguidade das dívidas', 'O que está em aberto, com IVA, pelos dias que passaram desde o vencimento', () => { const rows = ['receber', 'pagar'].flatMap((t) => C.antiguidade(contas(), t, hoje()).ls.map((l) => [t === 'receber' ? 'A receber' : 'A pagar', nm(ent(t), l.id) || 'Sem nome', ...l.b, l.total])); return { cols: H('Tipo', 'Nome', 'Por vencer|eur', '1 a 30 dias|eur', '31 a 60|eur', '61 a 90|eur', '91 a 120|eur', 'Mais de 120|eur', 'Total|eur'), rows }; }];
-  P.REL.iva = ['Mapa do IVA', 'IVA das faturas emitidas e recebidas, por taxa. É um apoio: confirme com o seu contabilista o que é dedutível antes de entregar a declaração', () => { const m = C.iva(contas().filter((c) => P.noPer(c.data))); return { cols: H('Tipo', 'Taxa|n2', 'Documentos|n2', 'Base|eur', 'IVA|eur'), rows: m }; }];
+  P.REL.iva = ['Mapa do IVA', 'IVA das faturas emitidas e recebidas, por taxa. É um apoio: confirme com o seu contabilista o que é dedutível antes de entregar a declaração', () => { const m = C.iva(C.docs(contas()).filter((c) => P.noPer(c.data))); return { cols: H('Tipo', 'Taxa|n2', 'Documentos|n2', 'Base|eur', 'IVA|eur'), rows: m }; }];
   P.REL.resultado = ['Resultado por mês', 'Vendas, custos e resultado, sem IVA', () => { const f = C.financas(contas(), ano()); return { cols: H('Mês', 'Vendas|eur', 'Custos diretos|eur', 'Margem bruta|eur', 'Custos gerais|eur', 'Resultado|eur'), rows: f.meses.map((m, i) => [MES[i] + ' ' + ano(), m.rec, m.dir, C.r2(m.rec - m.dir), m.ind, m.res]), tot: [1, 2, 3, 4, 5] }; }];
   P.PERI.push('iva');
 
