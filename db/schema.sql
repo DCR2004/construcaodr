@@ -437,6 +437,7 @@ create table if not exists public.fiscal_series (
   ultimo int not null default 0, ultimo_hash text not null default '', ultima_data date, ultima_entrada text, criada_em timestamptz not null default now(), criada_por uuid,
   unique (empresa_id, tipo, serie)
 );
+alter table public.fiscal_series add column if not exists caixa boolean not null default false;
 create table if not exists public.fiscal_docs (
   n bigint generated always as identity primary key, id uuid not null unique default gen_random_uuid(),
   empresa_id uuid not null references public.empresas (id) on delete cascade, serie_id uuid not null references public.fiscal_series (id),
@@ -452,6 +453,8 @@ alter table public.fiscal_ligacoes drop constraint if exists fiscal_ligacoes_pap
 create index if not exists fiscal_ligacoes_alvo on public.fiscal_ligacoes (alvo);
 create table if not exists public.fiscal_impressoes (n bigint generated always as identity primary key, doc uuid not null references public.fiscal_docs (id) on delete cascade, em timestamptz not null default clock_timestamp(), autor uuid not null);
 create index if not exists fiscal_impressoes_doc on public.fiscal_impressoes (doc);
+create table if not exists public.fiscal_at (n bigint generated always as identity primary key, doc uuid not null references public.fiscal_docs (id) on delete cascade, codigo text not null check (codigo ~ '^[A-Za-z0-9-]{4,200}$'), em timestamptz not null default clock_timestamp(), autor uuid not null);
+create index if not exists fiscal_at_doc on public.fiscal_at (doc, n desc);
 create table if not exists public.fiscal_atos (n bigint generated always as identity primary key, empresa_id uuid not null references public.empresas (id) on delete cascade, em timestamptz not null default clock_timestamp(), autor uuid, ato text not null, dados jsonb not null default '{}'::jsonb);
 create index if not exists fiscal_atos_empresa on public.fiscal_atos (empresa_id, n desc);
 create or replace function public.fiscal_imovel() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -468,17 +471,17 @@ end $$;
 -- De uma série só mudam o contador, o código enquanto não houver documentos, e o fecho.
 create or replace function public.fiscal_serie_guarda() returns trigger language plpgsql set search_path = '' as $$
 begin
-  if (new.id, new.empresa_id, new.tipo, new.serie, new.modo, new.ano) is distinct from (old.id, old.empresa_id, old.tipo, old.serie, old.modo, old.ano) then raise exception 'Uma série não muda de tipo nem de nome.'; end if;
+  if (new.id, new.empresa_id, new.tipo, new.serie, new.modo, new.ano, new.caixa) is distinct from (old.id, old.empresa_id, old.tipo, old.serie, old.modo, old.ano, old.caixa) then raise exception 'Uma série não muda de tipo nem de nome.'; end if;
   if old.ultimo > 0 and new.codigo is distinct from old.codigo then raise exception 'A série já tem documentos: o código de validação não muda.'; end if;
   if new.ultimo not in (old.ultimo, old.ultimo + 1) then raise exception 'A numeração tem de ser seguida.'; end if;
   if not old.ativa and (new.ativa or new.ultimo <> old.ultimo) then raise exception 'Uma série fechada não volta a abrir.'; end if;
   return new;
 end $$;
 do $$ declare t text; begin
-  foreach t in array array['fiscal_docs', 'fiscal_anulados', 'fiscal_ligacoes', 'fiscal_impressoes', 'fiscal_atos'] loop
+  foreach t in array array['fiscal_docs', 'fiscal_anulados', 'fiscal_ligacoes', 'fiscal_impressoes', 'fiscal_at', 'fiscal_atos'] loop
     execute format('drop trigger if exists imovel on public.%I', t); execute format('create trigger imovel before update or delete on public.%I for each row execute function public.fiscal_imovel()', t);
   end loop;
-  foreach t in array array['fiscal_series', 'fiscal_docs', 'fiscal_anulados', 'fiscal_ligacoes', 'fiscal_impressoes', 'fiscal_atos'] loop
+  foreach t in array array['fiscal_series', 'fiscal_docs', 'fiscal_anulados', 'fiscal_ligacoes', 'fiscal_impressoes', 'fiscal_at', 'fiscal_atos'] loop
     execute format('alter table public.%I enable row level security', t); execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
 end $$;

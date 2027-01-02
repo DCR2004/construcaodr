@@ -13,12 +13,13 @@ Estes passos são uma declaração à AT em nome de quem produz o programa. Não
    openssl rsa -in ChavePrivada.pem -out ChavePublica.pem -outform PEM -pubout
    ```
    Guarde `ChavePrivada.pem` em dois sítios seguros. Quem a tiver pode assinar documentos em seu nome. Mude a extensão da chave pública para `.txt`. Num OpenSSL antigo, tire `-traditional`.
-2. **Entregar a declaração Modelo 24** no Portal das Finanças, com a chave pública e a versão do programa (8.0). A AT tem 30 dias para emitir o certificado e pode antes fazer testes de conformidade, que suspendem o prazo (Portaria 363/2010, artigos 4.º e 5.º).
+2. **Entregar a declaração Modelo 24** no Portal das Finanças, com a chave pública e a versão do programa (10.0). A AT tem 30 dias para emitir o certificado e pode antes fazer testes de conformidade, que suspendem o prazo (Portaria 363/2010, artigos 4.º e 5.º).
 3. **Pôr a chave no servidor**, depois de receber o número:
    - servidor próprio: copie a chave para `servidor/dados/chave-privada.pem`, legível só pelo utilizador do serviço, e defina `CDR_CERTIFICADO` (só o número), `CDR_PRODUTOR` (`NIF|Nome`) e `CDR_CHAVE_VERSAO` (`1`) em `construcaodr.service`;
    - Neon: em GitHub > Settings > Secrets and variables > Actions, crie os segredos `CDR_CHAVE_PRIVADA` e `CDR_PRODUTOR` e as variáveis `CDR_CERTIFICADO` e `CDR_CHAVE_VERSAO`, e volte a correr «Testes e publicação».
-4. **Criar e comunicar as séries.** Em Financeiro › Contas finais e faturas › Séries, crie as séries, comunique cada uma no Portal das Finanças e escreva o código de validação recebido. Sem código, uma série não emite (Portaria 195/2020).
-5. **Entregar o SAF-T (PT)** até ao dia 5 do mês seguinte, ou comunicar que não houve faturação.
+4. **Criar e comunicar as séries.** Em Financeiro › Contas finais e faturas › Séries, crie as séries, comunique cada uma no Portal das Finanças e escreva o código de validação recebido. Sem código, uma série não emite (Portaria 195/2020). Quem está no regime de IVA de caixa usa séries à parte, marcadas como tal.
+5. **Comunicar as guias antes de cada transporte**, quem for obrigado: em Stock e compras › Stock › Guias de transporte › Comunicar, crie o ficheiro, entregue-o no Portal das Finanças e escreva ou importe os códigos recebidos. A leitura do ficheiro de resposta foi ensaiada só com um exemplo nosso: confira os códigos na primeira vez.
+6. **Entregar o SAF-T (PT)** até ao dia 5 do mês seguinte, ou comunicar que não houve faturação.
 
 Antes do passo 2, crie documentos de formação de todos os tipos e um ficheiro SAF-T de ensaio, e passe-o no validador da AT.
 
