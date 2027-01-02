@@ -5,7 +5,7 @@ html{height:100%;scroll-padding-top:110px}
 body{margin:0;min-height:100%;background:var(--fundo);color:var(--ink);font:14px/1.5 "Open Sans","Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:inherit;line-height:1.2;margin:0;font-weight:400;color:var(--g)}h1{font-size:26px}h2{font-size:20px}h3{font-size:16px;color:#555;font-weight:600}
 a{color:var(--gt)}p{margin:0}[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}#main:focus-visible{outline:0}
 /* botões */
 button,.b{font:inherit;min-height:36px;padding:0 14px;border-radius:4px;border:1px solid #d5dad6;background:#fff;color:#555;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:hover,.b:hover{border-color:var(--g);color:var(--g)}
@@ -165,3 +165,9 @@ button.avatar{border:0;padding:0;min-height:0;overflow:hidden}button.avatar:hove
 .fch{list-style:none;margin:0;padding:0}.fch li{display:flex;gap:16px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.fch li:last-child{border:0}.fch span{color:var(--mut);flex:none}.fch b{font-weight:500;text-align:right;overflow-wrap:anywhere;white-space:pre-line}
 .auto>.bts{flex:none;flex-wrap:nowrap}.tit+.auto{border-top:0}@media(max-width:600px){.auto:has(>.bts){flex-direction:column;align-items:flex-start;gap:6px}}.tit{margin:14px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}.campos>.tit:first-child{margin-top:0}.body>h3{margin:20px 0 10px}.escala td,.escala th{padding-inline:4px}.escala td:first-child{white-space:nowrap}.escala .cel{display:block;height:auto;min-height:40px;padding:4px 6px;font-size:12px;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:84px;border-radius:4px}.escala span.cel{padding-top:10px}
 .dash>section>.bb{overflow-x:auto}
+/* documentos fiscais */
+@media(min-width:900px){#fls td,#fls th{padding-inline:6px}#fls td:first-child{width:46%}#fls .cst{width:84px}#fls td:nth-child(3) input{width:62px}#fls select{width:78px}}
+/* relatórios: gráfico de barras, grupos e opções */
+.gbr{margin-bottom:16px}.gbr h3,.gtr{font-size:14px;margin:14px 0 8px}.gtr small{color:var(--mut);font-weight:400}.gbr>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 110px;gap:12px;align-items:center;padding:3px 0;font-size:13px}.gbr>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gbr>div>b{text-align:right;font-weight:600}.cks{display:flex;flex-wrap:wrap;gap:8px 22px}
+@media(max-width:600px){.gbr>div{grid-template-columns:minmax(0,1fr) auto}.gbr>div>.barra{grid-column:1/-1;grid-row:2}}
+.al button.t{padding:0}

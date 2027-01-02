@@ -39,7 +39,7 @@
   ecra.addEventListener('click', toca); ecra.addEventListener('keydown', toca);
 
   // ---------- PDF e Excel das listas que não são registos ----------
-  const FORA = ['painel', 'cargos', 'importar', 'copias', 'empresa', 'acessos', 'eu', 'opcoes', 'cabecalhos', 'automacoes', 'plano', 'agenda', 'ponto', 'consumos'];
+  const FORA = ['painel', 'relatorios', 'cargos', 'importar', 'copias', 'empresa', 'acessos', 'eu', 'opcoes', 'cabecalhos', 'automacoes', 'plano', 'agenda', 'ponto', 'consumos'];
   P.temTab = (r) => !FORA.includes(r) && (['historico', 'mapa'].includes(r) || $$('table.stack', ecra).length > 0);
   const titulo = () => { const h = $('#fixo h1') || $('h1', ecra); return h ? h.textContent.trim() : 'Lista'; };
   const quadros = () => $$('table.stack', ecra).filter((t) => t.tHead && t.tBodies[0] && linhasT(t).length).map((t) => {

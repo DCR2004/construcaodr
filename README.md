@@ -1,5 +1,5 @@
 # ConstruçãoDR
-Gestão para empresas de construção civil, com o design do AgroDR. Página em HTML, CSS e JavaScript, sem compilação, que funciona em computador e telemóvel, também sem rede. As faturas saem de um programa certificado (por exemplo, o Odoo, se o for).
+Gestão para empresas de construção civil, com o design do AgroDR. Página em HTML, CSS e JavaScript, sem compilação, que funciona em computador e telemóvel, e que continua a abrir e a registar quando falta a Internet. A faturação está preparada para a certificação da Autoridade Tributária, mas ainda **não está certificada**: só emite documentos de formação ([certificacao/](certificacao/README.md)).
 
 **Onde corre:** site no GitHub Pages; contas, dados e ficheiros na Neon ([neon/](neon/LEIA-ME.md)) ou no seu servidor ([servidor/](servidor/LEIA-ME.md)), com o mesmo código (`servidor/nucleo.mjs`) e a mesma base (`db/schema.sql`). Sem servidor, guarda no navegador.
 
@@ -11,6 +11,8 @@ Gestão para empresas de construção civil, com o design do AgroDR. Página em 
 - `permissoes.js` cargos prontos e o que cada um pode ver, registar e gerir; «compilar» dá a lista que o servidor cumpre (`acesso_de`, `visivel` e `empurrar` em `db/schema.sql`) · `cargos.js` ecrãs dos cargos e «Ver como» · `equipa.js` ficha do trabalhador, equipas, escala, aprovação, férias, salários, rendimento · `obra-mais.js` situação da obra, equipa da obra, obrigações, plano inicial, atas, pessoas de outras empresas
 - `residuos.js` resíduos de obra (códigos LER, e-GAR, registo de dados) e dossiê da obra · `maquinas.js` manutenção por contador, abastecimentos, consumo · `historico.js` histórico e recuperação (tabela `historico`, 180 dias; sem servidor, no navegador) · `listas.js` ordenar e exportar qualquer lista
 - `contafinal.js` conta final da obra (registo de `contas` com `cf`; em rascunho é do tipo `final` e não conta para nada), recebimento de vários documentos, uma fatura para várias contas (`doc`, `docTipo`, `docData`; recibo em `pagamentos[].rec`) · `medirplanta.js` medir na planta, orçamentos ganhos e perdidos
+- `fiscal.js` regras e formatos dos documentos fiscais (cálculo, assinatura, ATCUD, código QR, SAF-T) · `servidor/fiscal.mjs` numerar, assinar e guardar · `fiscal-ecra.js` emitir, receber, creditar, séries
+- `relatorios.js` relatórios de cada menu: período, filtros, agrupar, colunas, gráfico, em PDF, Excel e CSV
 - `auto.js` motor das automações, igual no navegador e no servidor · `automacoes.js` ecrãs das automações e mensagens · `mais.js` licenças, escolhas, conversas, formação, satisfação, tempo (IPMA), ligações privadas
 - `nuvem.js` contas, sincronização e registo sem rede · `conta.js` entrada e acessos · `portal.*` página de clientes e fornecedores · `sw.js` abrir sem rede · `construir.mjs` prepara `site/`
 - Margem sobre o preço de venda: preço = custo / (1 − margem).
@@ -19,5 +21,5 @@ Gestão para empresas de construção civil, com o design do AgroDR. Página em 
 - Um conjunto é o campo `kit` do artigo principal: `[{id, q}]`, quantidades por unidade. São propostas, confirmadas em cada orçamento.
 - As faturas de encomendas não contam no custo: o material conta quando chega à obra.
 - Os dados ficam na base da página: manter nomes de coleções, ids e campos. Capacidades: db, downloads, ui, assets, user.
-- Testes: `npm test`, `npm run test:bd`, `npm run test:ecra`, `npm run test:servidor`
-- `vendor/`: jsPDF, AutoTable (MIT), DejaVu, jsQR (Apache 2.0) e xlsx-lite, vindos do AgroDR (MIT).
+- Testes: `npm test`, `npm run test:bd`, `npm run test:ecra`, `npm run test:servidor`, `npm run test:fiscal`
+- `vendor/`: jsPDF, AutoTable (MIT), DejaVu, qrcode-generator (MIT), jsQR (Apache 2.0) e xlsx-lite, vindos do AgroDR (MIT).

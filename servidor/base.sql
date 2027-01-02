@@ -8,6 +8,8 @@ create schema if not exists extensions; create schema if not exists auth; create
 create extension if not exists pgcrypto with schema extensions;
 create table if not exists auth.users (id uuid primary key default gen_random_uuid(), email text not null unique check (email = lower(email)), encrypted_password text not null, email_confirmed_at timestamptz, raw_user_meta_data jsonb not null default '{}'::jsonb, created_at timestamptz not null default now());
 alter table auth.users add column if not exists recuperar text;
+-- Quem recebeu uma palavra-passe de outra pessoa tem de a mudar ao entrar.
+alter table auth.users add column if not exists mudar boolean not null default false;
 -- Aqui não há serviço de email, por isso nenhum email fica confirmado: um convite só se aceita com o seu código.
 update auth.users set email_confirmed_at = null where email_confirmed_at is not null;
 create table if not exists auth.nifs (nif text primary key, dados jsonb not null, em timestamptz not null default now());

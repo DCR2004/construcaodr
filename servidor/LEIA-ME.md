@@ -26,5 +26,7 @@ Vêm empresas, contas (com as mesmas palavras-passe), registos, ligações de cl
 
 ## Dia a dia
 - Palavra-passe nova: `node servidor.mjs senha pessoa@exemplo.pt`
-- Cópia de segurança: `pg_dump construcaodr > copia.sql` e a pasta `servidor/dados/` (tem os ficheiros e o segredo das sessões).
-- Definições: `DATABASE_URL`, `CDR_PORTA` (8090), `CDR_ESCUTA` (0.0.0.0), `CDR_DADOS`, `CDR_SITE`, `CDR_CODIGO`, `CDR_ORIGENS`, `CDR_PROXY`.
+- Cópia de segurança: o servidor faz uma por dia da base de dados em `servidor/dados/copias/` (ou em `CDR_COPIAS`) e guarda as últimas 30. Ponha `CDR_COPIAS` noutro disco e copie também, para fora do aparelho, a pasta `servidor/dados/`, que tem os ficheiros e o segredo das sessões. Se uma cópia falhar, aparece «CÓPIA DE SEGURANÇA POR FAZER» em `journalctl -u construcaodr`.
+- Repor uma cópia: pare o serviço, crie uma base vazia e corra `pg_restore -d construcaodr construcaodr-AAAA-MM-DD.dump`. Se já havia documentos fiscais depois dela, o sistema regista a reposição e fecha as séries em uso.
+- Faturação certificada: ver [certificacao/](../certificacao/README.md). A chave privada fica em `servidor/dados/chave-privada.pem` (`chmod 600`).
+- Definições: `DATABASE_URL`, `CDR_PORTA` (8090), `CDR_ESCUTA` (0.0.0.0), `CDR_DADOS`, `CDR_COPIAS`, `CDR_CERTIFICADO`, `CDR_PRODUTOR`, `CDR_CHAVE_VERSAO`, `CDR_SITE`, `CDR_CODIGO`, `CDR_ORIGENS`, `CDR_PROXY`.

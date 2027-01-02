@@ -427,6 +427,74 @@ begin
   insert into public.respostas (token, empresa_id, tipo, ref, dados) values (t, p.empresa_id, p.tipo, p.ref, resposta);
 end $$;
 
+-- ---------- documentos fiscais ----------
+-- Séries, documentos numerados e assinados, anulações, impressões e registo de atos. Só o servidor (servidor/fiscal.mjs) lá escreve:
+-- não há permissões para mais ninguém, e a própria base recusa mudar ou apagar um documento emitido (Despacho 8632/2014, 1.9 e 1.11).
+create table if not exists public.fiscal_series (
+  id uuid primary key default gen_random_uuid(), empresa_id uuid not null references public.empresas (id) on delete cascade,
+  tipo text not null, serie text not null check (serie ~ '^[A-Z0-9]{1,20}$'), modo text not null check (modo in ('N', 'F', 'M', 'R')), ano int not null,
+  codigo text check (codigo ~ '^[A-Z0-9]{8,20}$'), inicio date not null default current_date, ativa boolean not null default true,
+  ultimo int not null default 0, ultimo_hash text not null default '', ultima_data date, ultima_entrada text, criada_em timestamptz not null default now(), criada_por uuid,
+  unique (empresa_id, tipo, serie)
+);
+create table if not exists public.fiscal_docs (
+  n bigint generated always as identity primary key, id uuid not null unique default gen_random_uuid(),
+  empresa_id uuid not null references public.empresas (id) on delete cascade, serie_id uuid not null references public.fiscal_series (id),
+  tipo text not null, fam text not null, modo text not null, num text not null, numero int not null, data date not null, entrada text not null,
+  total numeric(14, 2) not null, hash text not null, controlo text not null, chave int not null, cert int not null, cliente text, autor uuid not null, dados jsonb not null,
+  emitido_em timestamptz not null default clock_timestamp(), unique (empresa_id, num), unique (serie_id, numero)
+);
+create index if not exists fiscal_docs_data on public.fiscal_docs (empresa_id, modo, data);
+create index if not exists fiscal_docs_cliente on public.fiscal_docs (empresa_id, cliente);
+create table if not exists public.fiscal_anulados (doc uuid primary key references public.fiscal_docs (id) on delete cascade, em text not null, motivo text not null check (length(motivo) between 3 and 50), autor uuid not null, autor_cod text not null);
+create table if not exists public.fiscal_ligacoes (doc uuid not null references public.fiscal_docs (id) on delete cascade, alvo uuid not null references public.fiscal_docs (id) on delete cascade, papel text not null check (papel in ('fatura', 'retifica', 'recebe')), valor numeric(14, 2), primary key (doc, alvo, papel));
+create index if not exists fiscal_ligacoes_alvo on public.fiscal_ligacoes (alvo);
+create table if not exists public.fiscal_impressoes (n bigint generated always as identity primary key, doc uuid not null references public.fiscal_docs (id) on delete cascade, em timestamptz not null default clock_timestamp(), autor uuid not null);
+create index if not exists fiscal_impressoes_doc on public.fiscal_impressoes (doc);
+create table if not exists public.fiscal_atos (n bigint generated always as identity primary key, empresa_id uuid not null references public.empresas (id) on delete cascade, em timestamptz not null default clock_timestamp(), autor uuid, ato text not null, dados jsonb not null default '{}'::jsonb);
+create index if not exists fiscal_atos_empresa on public.fiscal_atos (empresa_id, n desc);
+create or replace function public.fiscal_imovel() returns trigger language plpgsql security definer set search_path = '' as $$
+declare verdade boolean;
+begin
+  if tg_op = 'UPDATE' then raise exception 'Um documento emitido não se altera.'; end if;
+  if tg_table_name = 'fiscal_docs' then verdade := old.modo <> 'F';
+  elsif tg_table_name = 'fiscal_series' then verdade := old.modo <> 'F' and old.ultimo > 0;
+  elsif tg_table_name = 'fiscal_atos' then verdade := exists (select 1 from public.fiscal_docs d where d.empresa_id = old.empresa_id and d.modo <> 'F');
+  else verdade := exists (select 1 from public.fiscal_docs d where d.id = old.doc and d.modo <> 'F'); end if;
+  if verdade then raise exception 'Esta empresa tem documentos fiscais emitidos, que a lei obriga a guardar: não podem ser apagados.'; end if;
+  return old;
+end $$;
+-- De uma série só mudam o contador, o código enquanto não houver documentos, e o fecho.
+create or replace function public.fiscal_serie_guarda() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if (new.id, new.empresa_id, new.tipo, new.serie, new.modo, new.ano) is distinct from (old.id, old.empresa_id, old.tipo, old.serie, old.modo, old.ano) then raise exception 'Uma série não muda de tipo nem de nome.'; end if;
+  if old.ultimo > 0 and new.codigo is distinct from old.codigo then raise exception 'A série já tem documentos: o código de validação não muda.'; end if;
+  if new.ultimo not in (old.ultimo, old.ultimo + 1) then raise exception 'A numeração tem de ser seguida.'; end if;
+  if not old.ativa and (new.ativa or new.ultimo <> old.ultimo) then raise exception 'Uma série fechada não volta a abrir.'; end if;
+  return new;
+end $$;
+do $$ declare t text; begin
+  foreach t in array array['fiscal_docs', 'fiscal_anulados', 'fiscal_ligacoes', 'fiscal_impressoes', 'fiscal_atos'] loop
+    execute format('drop trigger if exists imovel on public.%I', t); execute format('create trigger imovel before update or delete on public.%I for each row execute function public.fiscal_imovel()', t);
+  end loop;
+  foreach t in array array['fiscal_series', 'fiscal_docs', 'fiscal_anulados', 'fiscal_ligacoes', 'fiscal_impressoes', 'fiscal_atos'] loop
+    execute format('alter table public.%I enable row level security', t); execute format('revoke all on public.%I from anon, authenticated', t);
+  end loop;
+end $$;
+drop trigger if exists guarda on public.fiscal_series; create trigger guarda before update on public.fiscal_series for each row execute function public.fiscal_serie_guarda();
+drop trigger if exists imovel on public.fiscal_series; create trigger imovel before delete on public.fiscal_series for each row execute function public.fiscal_imovel();
+-- Um cliente com documentos emitidos não perde o NIF nem a ficha, e sem NIF não muda de nome (Despacho 8632/2014, 3.3).
+create or replace function public.fiscal_cliente() returns trigger language plpgsql security definer set search_path = '' as $$
+declare v text := coalesce(old.dados ->> 'nif', '');
+begin
+  if new.colecao <> 'clientes' or not exists (select 1 from public.fiscal_docs d where d.empresa_id = new.empresa_id and d.cliente = new.id and d.modo <> 'F') then return new; end if;
+  if new.apagado or new.dados = '{}'::jsonb then new.apagado := old.apagado; new.dados := old.dados; end if;
+  if v not in ('', '999999990') and new.dados ->> 'nif' is distinct from v then new.dados := jsonb_set(new.dados, '{nif}', to_jsonb(v)); end if;
+  if v in ('', '999999990') and coalesce(new.dados ->> 'nif', '') in ('', '999999990') then new.dados := jsonb_set(new.dados, '{nome}', old.dados -> 'nome'); end if;
+  return new;
+end $$;
+drop trigger if exists fiscal_cliente on public.registos; create trigger fiscal_cliente before update on public.registos for each row when (new.colecao = 'clientes') execute function public.fiscal_cliente();
+
 -- ---------- segurança por linha ----------
 alter table public.empresas enable row level security;
 alter table public.membros enable row level security;

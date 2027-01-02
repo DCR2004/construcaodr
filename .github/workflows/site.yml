@@ -17,7 +17,9 @@ jobs:
       - run: npm test
       - run: bash db/testes/correr.sh
       - run: npm run test:ecra
+      - run: pip install --break-system-packages xmlschema
       - run: npm run test:servidor
+      - run: npm run test:fiscal
       - name: O mesmo ensaio com o programa que vai para a Neon
         run: (cd neon && npm ci --no-audit --no-fund) && ALVO=neon npm run test:servidor
       - name: O mesmo ensaio com o site no GitHub e os dados na Neon
@@ -27,7 +29,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: { group: neon, cancel-in-progress: false }
-    env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}" }
+    env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}", CDR_CHAVE_PRIVADA: "${{ secrets.CDR_CHAVE_PRIVADA }}", CDR_CERTIFICADO: "${{ vars.CDR_CERTIFICADO }}", CDR_PRODUTOR: "${{ secrets.CDR_PRODUTOR }}", CDR_CHAVE_VERSAO: "${{ vars.CDR_CHAVE_VERSAO }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

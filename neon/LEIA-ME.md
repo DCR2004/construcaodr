@@ -7,4 +7,6 @@ O site e o servidor vão juntos numa função da Neon, com um só endereço. Os 
 
 **Palavra-passe do dono perdida:** `cd servidor && DATABASE_URL='…' node servidor.mjs senha pessoa@exemplo.pt`.
 
+**Faturação certificada:** os segredos e as variáveis a criar estão em [certificacao/](../certificacao/README.md). A recuperação da base para um momento anterior depende do plano da Neon: confirme o prazo antes de emitir faturas verdadeiras.
+
 Documentação: https://neon.com/docs/compute/functions/deploy e https://neon.com/docs/storage/authentication
