@@ -103,5 +103,8 @@ export function criarFiscal({ bd, Mal, config = {}, agora, ficheiros = {}, espac
       return { nome: 'SAFT-PT-' + e.nif + '-' + j.de + '-' + j.ate + (en ? '-ensaio' : '') + '.xml', n: ds.length, xml: F.saft({ docs: ds, emit: e, de: j.de, ate: j.ate, hoje: relogio().h, cert: en && !real ? 0 : config.cert, produtor: PROD, versao: VERSAO, ensaio: en }) };
     },
   };
-  return async (id, acao, j) => { if (!Object.hasOwn(ACOES, acao)) throw new Mal(404, 'Não existe.'); const A = await acesso(id, j.emp); await reposicao(); if (acao === 'estado') await conferir(j.emp); const r = await ACOES[acao](id, j, A); if (acao === 'emitir') await marcar().catch((e) => console.error('marca fiscal:', e.message)); return r; };
+  // O que as automações precisam de saber: os documentos verdadeiros dos últimos 400 dias e as séries.
+  const paraAuto = async (c, emp) => { if (!real) return null; return { real: true, docs: (await c.query(SEL + " where d.empresa_id = $1 and d.modo <> 'F' and d.data > current_date - 400 order by d.n desc limit 5000", [emp])).rows.map(doc), series: (await c.query('select * from public.fiscal_series where empresa_id = $1', [emp])).rows.map(serie) }; };
+  const correr = async (id, acao, j) => { if (!Object.hasOwn(ACOES, acao)) throw new Mal(404, 'Não existe.'); const A = await acesso(id, j.emp); await reposicao(); if (acao === 'estado') await conferir(j.emp); const r = await ACOES[acao](id, j, A); if (acao === 'emitir') await marcar().catch((e) => console.error('marca fiscal:', e.message)); return r; };
+  correr.paraAuto = paraAuto; return correr;
 }

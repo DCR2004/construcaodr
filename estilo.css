@@ -176,3 +176,8 @@ button.avatar{border:0;padding:0;min-height:0;overflow:hidden}button.avatar:hove
 .du{min-height:34px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
 .ln.h span{white-space:nowrap}.ppr{padding:12px 0;border-bottom:1px solid var(--line)}
 @media(max-width:600px){.campos>.trio,.campos>.trio.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.campos>.trio:not(.q4)>:first-child{grid-column:1/-1}}
+/* tabelas que não cabem no ecrã (app.js, «ajusta») */
+.justa th,.justa td{padding-inline:6px}.justa td{font-size:13.5px}.justa td .bts{gap:4px}.justa td button{padding-inline:8px}
+.mais th,.mais td{padding-inline:4px}.mais td{font-size:12.5px}.mais td .bts{flex-wrap:wrap}.mais .est{padding:2px 5px;font-size:11.5px}.mais td button{font-size:12.5px;white-space:normal;text-align:left}
+.presa tr>:last-child{position:sticky;right:0;background:#fff;box-shadow:-8px 0 8px -8px #0003}.presa tbody tr:hover>:last-child{background:#fafcfa}
+.empilha thead{display:none}.empilha tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.empilha td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:left}.empilha td::before{content:attr(data-l);float:left;margin-left:-8em;width:7.5em;color:var(--mut);font-size:12px}.empilha td.n{text-align:left}.empilha td:empty{display:none}.empilha td .cst{margin-left:0}

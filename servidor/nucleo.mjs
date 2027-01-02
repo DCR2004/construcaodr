@@ -95,7 +95,7 @@ const automacoes = async (emp) => {
   const c = await bd.connect(); try {
     await c.query('begin'); const x = await c.query('select pg_try_advisory_xact_lock(hashtext($1)) as eu', ['cdr-auto-' + emp]); if (!x.rows[0].eu) { await c.query('rollback'); return 0; }
     const d = {}; (await c.query('select colecao, id, dados from public.registos where empresa_id = $1 and not apagado', [emp])).rows.forEach((r) => { (d[r.colecao] = d[r.colecao] || {})[r.id] = { ...r.dados, id: r.id }; });
-    const r = AUTO.executar(AUTO.contexto(d, agora())); r.erros.forEach((e) => console.error('automação', e));
+    const r = AUTO.executar(AUTO.contexto(d, { ...agora(), F: await fisc.paraAuto(c, emp) })); r.erros.forEach((e) => console.error('automação', e));
     for (const p of r.puts) await c.query('insert into public.registos as r (empresa_id, colecao, id, dados, atualizado, apagado) values ($1, $2, $3, $4, now(), $5) on conflict (empresa_id, colecao, id) do update set dados = case when excluded.apagado then r.dados else excluded.dados end, atualizado = greatest(excluded.atualizado, r.atualizado + interval \'1 millisecond\'), apagado = excluded.apagado, alterado_por = null, servidor_em = clock_timestamp()', [emp, p.c, p.id, JSON.stringify(p.v || {}), !p.v]);
     await c.query('update public.empresas set automacoes_em = now() where id = $1', [emp]); await c.query('commit'); return r.puts.length;
   } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }

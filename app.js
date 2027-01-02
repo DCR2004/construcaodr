@@ -20,7 +20,7 @@
   const separadores = (p) => (p[2] && p[2].length ? p[2] : [[p[0], p[1]]]), pagsDe = (x) => (x[3] || [[x[0], x[1]]]).flatMap((p) => separadores(p).map((t) => t[0]));
   const veTela = (k, sec) => !P_.verSec || (P_.verSec(PERM[k] || sec) && P_.verPag(k));
   const menuVis = () => MENU.map((x) => [x[0], x[1], x[2], (x[3] || [[x[0], x[1]]]).map((p) => { const ts = separadores(p).filter((t) => veTela(t[0], x[0])); return ts.length ? [ts[0][0], ts.length === 1 && p[2] && p[2].length > 1 ? ts[0][1] : p[1], ts] : null; }).filter(Boolean)]).filter((x) => x[3].length);
-  const DET = { orc: 'orcamentos', obra: 'obras', projeto: 'obras', auto: 'obras', contafinal: 'contasfinais', docfiscal: 'emitidos', compra: 'compras', consulta: 'compras', verif: 'diario', planta: 'diario', mapa: 'equipa', trab: 'equipa', eu: 'empresa', cliente: 'clientes', fornecedor: 'fornecedores' };
+  const DET = { orc: 'orcamentos', obra: 'obras', projeto: 'obras', auto: 'obras', contafinal: 'contasfinais', docfiscal: 'emitidos', compra: 'compras', consulta: 'compras', verif: 'diario', planta: 'diario', mapa: 'equipa', trab: 'equipa', cliente: 'clientes', fornecedor: 'fornecedores' };
   const PRE = { rascunho: ['rascunho'], enviado: ['enviado'], aprovado: ['aprovado'], porIniciar: ['Por iniciar'], emCurso: ['Em curso'], concluida: ['Concluída'], trabalho: ['', 'trabalho'], material: ['', 'material'], mao: ['', 'mao'], servico: ['', 'servico'], falta: ['', 'falta'] };
   const cab = (t, sub, b = '') => '<div class="cab"><div><h1>' + t + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (b ? '<div class="bts">' + b + '</div>' : '') + '</div>';
   const box = (t, sub, h, liga) => '<section><div class="bh"><h2>' + t + (liga ? '<a href="#' + liga + '" aria-label="Abrir ' + t + '">' + ICON('seta', 14) + '</a>' : '') + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="bb">' + h + '</div></section>';
@@ -63,7 +63,7 @@
 
   // ---------- janelas ----------
   const dlg = $('#dlg'); let jan = null;
-  const abrir = (html, ao) => { jan = { ao }; document.body.append(avEl); dlg.innerHTML = '<form method="dialog" novalidate><header></header><div class="body">' + html + '</div></form>'; const h = $('.body>h2', dlg), f = $('.body>.fim', dlg); h.id = 'dlgt'; $('header', dlg).append(h); $('header', dlg).insertAdjacentHTML('beforeend', '<button type="button" data-a="fechar" aria-label="Fechar">✕</button>'); const ft = document.createElement('footer'); ft.append(...f.childNodes); f.replaceWith(); $('form', dlg).append(ft); dlg.setAttribute('aria-labelledby', 'dlgt'); if (!dlg.open) dlg.showModal(); };
+  const abrir = (html, ao) => { jan = { ao }; document.body.append(avEl); dlg.innerHTML = '<form method="dialog" novalidate><header></header><div class="body">' + html + '</div></form>'; const h = $('.body>h2', dlg), f = $('.body>.fim', dlg); h.id = 'dlgt'; $('header', dlg).append(h); $('header', dlg).insertAdjacentHTML('beforeend', '<button type="button" data-a="fechar" aria-label="Fechar">✕</button>'); const ft = document.createElement('footer'); ft.append(...f.childNodes); f.replaceWith(); $('form', dlg).append(ft); $$('label[for]', dlg).forEach((l) => { const c = $('input,select,textarea', l); if (c && document.getElementById(l.htmlFor) !== c) l.removeAttribute('for'); }); dlg.setAttribute('aria-labelledby', 'dlgt'); if (!dlg.open) dlg.showModal(); };
   const fechar = () => { jan = null; if (dlg.open) dlg.close(); dlg.innerHTML = ''; };
   dlg.addEventListener('close', () => { if (!dlg.open) { jan = null; document.body.append(avEl); dlg.innerHTML = ''; } });
   const fim = (t, extra = '') => '<p class="mal" id="erro" role="alert"></p><div class="fim">' + extra + '<button type="button" data-a="fechar">Cancelar</button><button type="submit" class="p">' + t + '</button></div>';
@@ -217,6 +217,13 @@
   const fechaMenus = () => { document.body.classList.remove('menu-aberto'); $('.hamb').setAttribute('aria-expanded', false); const d = $('#drop'); if (d) { d.hidden = true; $('#bnovo').setAttribute('aria-expanded', false); } };
   // Cada página confirma o cargo, mesmo quando se abre por uma ligação direta.
   const podeVer = (r) => { const d = { orc: 'orcamentos', obra: 'obras', projeto: 'projetos', auto: 'autos', contafinal: 'contasfinais', docfiscal: 'emitidos', compra: 'compras', consulta: 'consultas', verif: 'verificacoes', planta: 'plantas', cliente: 'clientes', fornecedor: 'fornecedores', trab: 'equipa' }[r] || r, s = MENU.find((x) => pagsDe(x).includes(d)) || MENU.find((x) => x[0] === d); return !s || veTela(d, s[0]) || (r === 'docfiscal' && podeVer('guias')); };
+  // Tabelas que não cabem: primeiro apertam, depois passam a fichas (caixas estreitas) ou prendem os botões à direita (caixas largas), para nenhum botão ficar escondido.
+  const ajusta = () => $$('#ecra table.stack').forEach((t) => {
+    t.classList.remove('justa', 'mais', 'empilha', 'presa'); t.querySelectorAll('[hidden]').forEach((x) => { if (x.matches('td,th')) x.hidden = false; }); const p = t.parentElement && t.parentElement.closest('.rolar,.bb,.card'); if (!p || innerWidth <= 600) return; const sobra = () => p.scrollWidth > p.clientWidth + 1;
+    if (!sobra()) return; t.classList.add('justa'); if (!sobra()) return;
+    const ls = [...t.rows]; [...ls[0].cells].forEach((h, i) => { if (ls.length > 1 && ls.slice(1).every((l) => l.cells[i] && !l.cells[i].childElementCount && !l.cells[i].textContent.trim())) ls.forEach((l) => { l.cells[i].hidden = true; }); }); if (!sobra()) return; t.classList.add('mais'); if (!sobra()) return; if (p.clientWidth < 620) { t.classList.remove('justa', 'mais'); t.classList.add('empilha'); } else if (t.querySelector('tbody td:last-child button,tbody td:last-child a')) t.classList.add('presa');
+  });
+  if (window.ResizeObserver) new ResizeObserver(ajusta).observe($('#ecra'));
   const ver = (manter) => {
     const [r, id, pre, sub] = rota(), nova = location.hash !== ui.ecra; if (nova) { ui.q = ''; [ui.f1, ui.f2] = [(pre || [])[0] || '', (pre || [])[1] || '']; ui.ecra = location.hash; }
     const foco = document.activeElement && document.activeElement.id, y = scrollY, novo = !emp().nome && !(S.modo === 'nuvem' && !NUVEM.veTudo());

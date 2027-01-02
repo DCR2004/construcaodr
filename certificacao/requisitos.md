@@ -67,7 +67,7 @@
 |---|---|---|
 | Série própria e menção «IVA - regime de caixa» | Cumprido | F, E |
 | Recibo em cada pagamento, com o IVA por taxa | Cumprido: recibo RC | F, E |
-| IVA devido ao fim de 12 meses sem pagamento | **Não é automático**: fale com o contabilista | |
+| IVA devido ao fim de 12 meses sem pagamento | O programa avisa 30 dias antes. **O documento de regularização não é automático**: fale com o contabilista | |
 
 ## De fora, e a dizer no pedido de certificação
 O Despacho só pede estas funções a quem as tiver: moeda estrangeira, autofaturação, importação de documentos de outros programas, documentos com data futura e comunicação automática por serviço web. Esta última precisa de um certificado SSL assinado pela AT, que só o produtor pode pedir, e das credenciais de cada contribuinte ([manual da AT](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Documents/Comunicacao_Dados_Documentos_Transporte.pdf)).

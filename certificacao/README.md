@@ -19,7 +19,10 @@ Estes passos são uma declaração à AT em nome de quem produz o programa. Não
    - Neon: em GitHub > Settings > Secrets and variables > Actions, crie os segredos `CDR_CHAVE_PRIVADA` e `CDR_PRODUTOR` e as variáveis `CDR_CERTIFICADO` e `CDR_CHAVE_VERSAO`, e volte a correr «Testes e publicação».
 4. **Criar e comunicar as séries.** Em Financeiro › Contas finais e faturas › Séries, crie as séries, comunique cada uma no Portal das Finanças e escreva o código de validação recebido. Sem código, uma série não emite (Portaria 195/2020). Quem está no regime de IVA de caixa usa séries à parte, marcadas como tal.
 5. **Comunicar as guias antes de cada transporte**, quem for obrigado: em Stock e compras › Stock › Guias de transporte › Comunicar, crie o ficheiro, entregue-o no Portal das Finanças e escreva ou importe os códigos recebidos. A leitura do ficheiro de resposta foi ensaiada só com um exemplo nosso: confira os códigos na primeira vez.
-6. **Entregar o SAF-T (PT)** até ao dia 5 do mês seguinte, ou comunicar que não houve faturação.
+6. **Entregar o SAF-T (PT)** até ao dia 7 do mês seguinte, ou comunicar que não houve faturação. O prazo era o dia 5; mudou com o Orçamento do Estado para 2027 (Lei n.º 71-D/2026, artigo 123.º), segundo a [Ordem dos Contabilistas Certificados](https://www.occ.pt/sites/default/files/public/2026-12/AnaliseOE2027_OCC.pdf). Há indicação de que já não se pode mudar de forma de comunicação a meio do ano: confirme com o contabilista antes de a empresa trocar de programa.
+7. **Enviar as faturas em PDF.** Valem como fatura eletrónica até 31 de dezembro de 2027 (mesma lei, artigo 122.º). Depois disso, salvo novo adiamento, precisam de assinatura eletrónica qualificada, que o ConstruçãoDR ainda não põe.
+
+Os avisos destes prazos estão em Definições › Automações, no grupo «Autoridade Tributária», e só trabalham depois de haver certificado.
 
 Antes do passo 2, crie documentos de formação de todos os tipos e um ficheiro SAF-T de ensaio, e passe-o no validador da AT.
 
@@ -33,4 +36,4 @@ Antes do passo 2, crie documentos de formação de todos os tipos e um ficheiro 
 - [Portaria n.º 363/2010](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Portaria_363_2010.pdf), alterada pela [Portaria n.º 22-A/2012](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/portaria%2022-A%20-%202012.pdf) e republicada pela [Portaria n.º 340/2013](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Portaria_340-2013.pdf)
 - [Despacho n.º 8632/2014](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho_n%C2%BA_8632_2014_03_07.pdf)
 - [Portaria n.º 195/2020](https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523): séries, ATCUD e código QR
-- [AT, perguntas frequentes](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00978.aspx): prazo do SAF-T (PT)
+- [AT, perguntas frequentes](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00978.aspx): comunicação do SAF-T (PT)
