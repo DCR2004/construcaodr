@@ -38,15 +38,15 @@ Só aceita linhas novas: um gatilho recusa alterar ou apagar.
 | `dados` | json | Cópia fiel do documento: emitente, cliente, linhas, totais por taxa, retenções, referências, ATCUD e texto do código QR | as restantes |
 | `emitido_em` | data e hora | Relógio da base de dados | |
 
-Em `dados.linhas`: `n` número da linha, `cod` código do artigo, `nome`, `q` quantidade, `un` unidade, `preco` sem IVA, `desc` desconto em %, `tx` taxa, `ise` motivo de isenção, `base` valor da linha.
+Em `dados.linhas`: `n` número da linha, `cod` código do artigo, `nome`, `q` quantidade, `un` unidade, `preco` sem IVA, `prod` `P` produto ou `S` serviço, `desc` desconto em %, `tx` taxa, `ise` motivo de isenção, `base` valor da linha.
 
 ## Ligadas aos documentos
 | Tabela | Campos | O que guarda |
 |---|---|---|
 | `fiscal_anulados` | `doc`, `em`, `motivo`, `autor`, `autor_cod` | Uma anulação por documento. O documento fica |
-| `fiscal_ligacoes` | `doc`, `alvo`, `papel`, `valor` | `fatura`: a fatura junta um documento de conferência. `retifica`: a nota corrige uma fatura. `recebe`: o recibo paga uma fatura |
+| `fiscal_ligacoes` | `doc`, `alvo`, `papel`, `valor` | `fatura`: a fatura junta um documento de conferência. `retifica`: a nota corrige uma fatura. `recebe`: o recibo paga uma fatura. `origem`: o documento de conferência vem de outro, sem o fechar |
 | `fiscal_impressoes` | `n`, `doc`, `em`, `autor` | Cada impressão. A partir da segunda, o PDF diz que é segunda via |
-| `fiscal_atos` | `n`, `empresa_id`, `em`, `autor`, `ato`, `dados` | Séries criadas e fechadas, ficheiros SAF-T criados, cópias de segurança repostas |
+| `fiscal_atos` | `n`, `empresa_id`, `em`, `autor`, `ato`, `dados` | Séries criadas e fechadas, ficheiros SAF-T criados, cópias de segurança repostas e assinaturas que não conferem (`alterados`) |
 
 ## Onde o programa vai buscar o resto
 | Tabela | O que guarda |

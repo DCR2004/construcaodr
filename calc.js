@@ -4,6 +4,13 @@
   const C = {};
   const r2 = (v) => { const n = Number(v) || 0; return Math.sign(n) * Math.round((Math.abs(n) + 1e-9) * 100) / 100; };
   C.r2 = r2; C.r3 = (v) => Math.round(v * 1000) / 1000;
+  // Com e sem IVA. unitDe: o preço unitário com menos casas decimais que dá exatamente o valor final escrito.
+  C.comIva = (v, tx) => r2((v || 0) * (1 + (tx || 0) / 100));
+  C.unitDe = (f, tx, q = 1, total = true) => { const u = f / (1 + (tx || 0) / 100) / (q || 1); for (let d = 2; d < 6; d++) { const x = Number(u.toFixed(d)); if (total ? C.comIva(r2(x * (q || 1)), tx) === r2(f) : Math.abs(x * (1 + (tx || 0) / 100) - f) < 5e-5) return x; } return Number(u.toFixed(6)); };
+  // IVA de uma conta: respeita o valor final da fatura, que pode diferir um cêntimo da conta feita pela taxa.
+  C.ivaDe = (o) => { const i = r2((o.valor || 0) * (o.taxa || 0) / 100), f = o.valorF == null ? null : r2(o.valorF - (o.valor || 0)); return f != null && Math.abs(f - i) < 0.016 ? f : i; };
+  C.comIvaDe = (o) => r2((o.valor || 0) + C.ivaDe(o));
+  C.eurU = (n) => C.fmt(n || 0, 2, 6) + '\u00a0€';
   // Lê números escritos à portuguesa: «1.234,56», «12,5», «12.5», «1.250» (mil duzentos e cinquenta).
   C.num = (t) => {
     if (typeof t === 'number') return isFinite(t) ? t : null;

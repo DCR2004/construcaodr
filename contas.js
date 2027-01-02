@@ -170,7 +170,7 @@
 
   // ---------- obra ----------
   C.extrasDe = (extras, obra) => extras.filter((x) => x.obra === obra && x.estado === 'Aprovado').map((x) => ({ ...x, v: (x.tipo === 'Trabalho a menos' ? -1 : 1) * (x.venda || 0), c: (x.tipo === 'Trabalho a menos' ? -1 : 1) * (x.custo || 0) }));
-  C.itensAuto = (b, extras) => [...b.fases.map((f, i) => ({ k: C.fk(f, i), nome: f.nome, valor: f.venda })), ...C.extrasDe(extras, b.id).map((x) => ({ k: 'x' + x.id, nome: x.num + ' · ' + x.titulo, valor: x.v }))];
+  C.itensAuto = (b, extras) => [...((b || {}).fases || []).map((f, i) => ({ k: C.fk(f, i), nome: f.nome, valor: f.venda })), ...C.extrasDe(extras, (b || {}).id).map((x) => ({ k: 'x' + x.id, nome: x.num + ' · ' + x.titulo, valor: x.v }))];
   // Auto de medição: a percentagem é acumulada; o valor do auto é o acumulado menos o que já foi medido.
   C.auto = (auto, itens, anteriores) => {
     const pa = Object.assign({}, ...[...anteriores].filter((a) => a.obra === auto.obra && a.n < auto.n).sort((a, b) => a.n - b.n).map((a) => a.pct || {}));

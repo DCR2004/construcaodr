@@ -4,7 +4,7 @@ import crypto from 'node:crypto'; import AUTO from '../auto.js'; import { criarF
 export class Mal extends Error { constructor(s, m, c = '') { super(m); this.s = s; this.c = c; } }
 export const tipos = (pg) => { pg.types.setTypeParser(20, Number); pg.types.setTypeParser(1184, (v) => v.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); pg.types.setTypeParser(1082, (v) => v); };
 // bd: Pool do «pg»; ficheiros: { ler, por, apagar }; fechado: só se criam contas com convite (codigo: código de arranque para a primeira); origens: sites que podem usar o servidor; quota: bytes de ficheiros por empresa.
-export function criar({ bd, segredo: SEGREDO, ficheiros, codigo = '', fechado = false, origens = [], fuso = 'Europe/Lisbon', quota = 2 ** 30, buscar = fetch, fiscal = {} }) {
+export function criar({ bd, segredo: SEGREDO, ficheiros, codigo = '', fechado = false, origens = [], fuso = 'Europe/Lisbon', quota = 2 ** 30, buscar = fetch, fiscal = {}, espaco }) {
 if (!SEGREDO || SEGREDO.length < 32) throw new Error('Falta o segredo das sessões (32 caracteres ou mais).'); const HORA = 3600, MAX = 20971520;
 
 // ---------- sessões ----------
@@ -90,7 +90,7 @@ async function anexos(q, u) {
 
 // ---------- automações: correm aqui mesmo que ninguém da gestão tenha o site aberto ----------
 const agora = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value])); return { h: p.year + '-' + p.month + '-' + p.day, hm: p.hour + ':' + p.minute, s: p.second }; };
-const fisc = criarFiscal({ bd, Mal, config: fiscal, agora, ficheiros });
+const fisc = criarFiscal({ bd, Mal, config: fiscal, agora, ficheiros, espaco });
 const automacoes = async (emp) => {
   const c = await bd.connect(); try {
     await c.query('begin'); const x = await c.query('select pg_try_advisory_xact_lock(hashtext($1)) as eu', ['cdr-auto-' + emp]); if (!x.rows[0].eu) { await c.query('rollback'); return 0; }

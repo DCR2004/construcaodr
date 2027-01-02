@@ -448,6 +448,7 @@ create index if not exists fiscal_docs_data on public.fiscal_docs (empresa_id, m
 create index if not exists fiscal_docs_cliente on public.fiscal_docs (empresa_id, cliente);
 create table if not exists public.fiscal_anulados (doc uuid primary key references public.fiscal_docs (id) on delete cascade, em text not null, motivo text not null check (length(motivo) between 3 and 50), autor uuid not null, autor_cod text not null);
 create table if not exists public.fiscal_ligacoes (doc uuid not null references public.fiscal_docs (id) on delete cascade, alvo uuid not null references public.fiscal_docs (id) on delete cascade, papel text not null check (papel in ('fatura', 'retifica', 'recebe')), valor numeric(14, 2), primary key (doc, alvo, papel));
+alter table public.fiscal_ligacoes drop constraint if exists fiscal_ligacoes_papel_check; alter table public.fiscal_ligacoes add constraint fiscal_ligacoes_papel_check check (papel in ('fatura', 'origem', 'retifica', 'recebe'));
 create index if not exists fiscal_ligacoes_alvo on public.fiscal_ligacoes (alvo);
 create table if not exists public.fiscal_impressoes (n bigint generated always as identity primary key, doc uuid not null references public.fiscal_docs (id) on delete cascade, em timestamptz not null default clock_timestamp(), autor uuid not null);
 create index if not exists fiscal_impressoes_doc on public.fiscal_impressoes (doc);

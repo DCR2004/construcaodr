@@ -43,3 +43,9 @@ test('notas de crédito: dívida, vendas, IVA, conta-corrente e custos gerais', 
   A.equal(F4.gerais([c, { tipo: 'pagar', cat: 'Outros', data: '2026-07-01', valor: 80 }, { tipo: 'pagar', cat: 'Outros', obra: 'b', data: '2026-07-01', valor: 80 }], '2026-08-01'), 10);
 });
 test('consumo da viatura: o primeiro abastecimento só marca o início', () => { const K = require('../contas.js'); A.equal(K.consumoEq([{ litros: 50, km: 1000 }]), null); const r = K.consumoEq([{ litros: 35, km: 1500 }, { litros: 50, km: 1000 }]); A.equal(r.d, 500); A.equal(Math.round(r.porUn * 1000) / 10, 7); });
+test('valor sem IVA, taxa e valor com IVA batem ao cêntimo', () => {
+  const K = require('../calc.js'); A.equal(K.comIva(100, 23), 123); A.equal(K.comIva(40, 6), 42.4); A.equal(K.comIva(40, 0), 40);
+  // Há finais que nenhum valor com dois decimais atinge (1,00 € a 13%): o final escrito fica guardado e manda.
+  for (const tx of [0, 6, 13, 23]) for (const f of [0.01, 1, 9.99, 61.5, 100, 812.34, 99999.99]) A.equal(K.comIvaDe({ valor: K.r2(K.unitDe(f, tx)), taxa: tx, valorF: f }), f, f + ' a ' + tx);
+  const o = { valor: 81.3, taxa: 23, valorF: 100 }; A.equal(K.comIvaDe(o), 100); A.equal(K.ivaDe(o), 18.7); A.equal(K.comIvaDe({ valor: 81.3, taxa: 23, valorF: 150 }), 100);
+});

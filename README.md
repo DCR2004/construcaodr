@@ -3,7 +3,7 @@ Gestão para empresas de construção civil, com o design do AgroDR. Página em 
 
 **Onde corre:** site no GitHub Pages; contas, dados e ficheiros na Neon ([neon/](neon/LEIA-ME.md)) ou no seu servidor ([servidor/](servidor/LEIA-ME.md)), com o mesmo código (`servidor/nucleo.mjs`) e a mesma base (`db/schema.sql`). Sem servidor, guarda no navegador.
 
-- `calc.js`, `contas.js` cálculos · `catalogo.js`, `modelos.js` catálogos e modelos de partida · `dados.js` gravação, ficheiros e preferências · `pdf.js` PDF
+- `calc.js`, `contas.js` cálculos · `valores.js` o trio «sem IVA, IVA (%), com IVA» de todos os campos de valor: guarda-se a base sem IVA (`k`) e a taxa (`kT` ou `taxa`) · `catalogo.js`, `modelos.js` catálogos e modelos de partida · `dados.js` gravação, ficheiros e preferências · `pdf.js` PDF
 - `index.html` apresentação do site · `app.html` a aplicação · `marca.js` mudar de empresa, logótipo, cabeçalhos e rodapés, dados a partir do NIF (VIES) · `financas.js` resumo financeiro, contas-correntes, banco, orçamento anual, despesas fixas, plano de pagamentos
 - `conjuntos.js` conjuntos de materiais por área e modelos para áreas novas · `conjuntos-ecra.js` criar e editar conjuntos · `orcamentos-mais.js` medições, modelos de orçamento, capítulos opcionais · `fichas.js` ficha de cliente e de fornecedor, reembolsos
 - `app.js` estrutura, orçamentos, clientes, catálogo · `registos.js` listas e formulários · `modulos.js` definição dos registos
@@ -15,6 +15,7 @@ Gestão para empresas de construção civil, com o design do AgroDR. Página em 
 - `relatorios.js` relatórios de cada menu: período, filtros, agrupar, colunas, gráfico, em PDF, Excel e CSV
 - `auto.js` motor das automações, igual no navegador e no servidor · `automacoes.js` ecrãs das automações e mensagens · `mais.js` licenças, escolhas, conversas, formação, satisfação, tempo (IPMA), ligações privadas
 - `nuvem.js` contas, sincronização e registo sem rede · `conta.js` entrada e acessos · `portal.*` página de clientes e fornecedores · `sw.js` abrir sem rede · `construir.mjs` prepara `site/`
+- Ensaios: `npm test` (cálculos), `npm run test:ecra` (páginas; `simula.cjs` carrega em todos os botões e grava todas as fichas, `percursos.cjs` faz os percursos de vários passos), `npm run test:servidor` e `npm run test:fiscal`.
 - Margem sobre o preço de venda: preço = custo / (1 − margem).
 - Disponível da obra = orçamento para gastar (ou custo previsto) + custo das alterações aprovadas − gasto − encomendado por receber. Sem IVA.
 - Capítulo opcional (`opc`) só conta no total depois de aceite (`aceite`). Notas de crédito: `creditos` no documento original.
