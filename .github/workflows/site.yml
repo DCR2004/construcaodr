@@ -17,7 +17,7 @@ jobs:
       - run: npm test
       - run: bash db/testes/correr.sh
       - run: npm run test:ecra
-      - run: pip install --break-system-packages xmlschema
+      - run: sudo apt-get install -y -qq libxml2-utils && pip install --break-system-packages xmlschema
       - run: npm run test:servidor
       - run: npm run test:fiscal
       - name: O mesmo ensaio com o programa que vai para a Neon
